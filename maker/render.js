@@ -33,7 +33,7 @@ function changed(p){
 }
 
 // ---------- 검사: 빠지거나 어긋난 값을 찾는다. 값을 채우거나 고치지 않는다
-const KEYS={plan:['v','example','title','start','days','before','orders','guides','visits','next','undecided','confirm','review'],order:['id','name','dose','perDay','supplyDays','total','sig','route','time','days','dates','strong','doc','src'],guide:['order','days','dates','at','confirm','doc','src'],visit:['date','time','open','unknown','place','what','src'],next:['date','time','place','tests','src'],test:['name','before','due','unknown','place','src'],undecided:['what','options'],review:['open','basis']};
+const KEYS={plan:['v','example','title','start','days','before','orders','guides','visits','next','undecided','confirm','review'],order:['id','name','dose','perDay','supplyDays','total','sig','route','time','days','dates','strong','doc','src'],guide:['order','days','dates','at','confirm','doc','src'],visit:['date','time','open','unknown','place','what','src'],next:['date','time','place','before','unknown','tests','src'],test:['name','before','due','place','src'],undecided:['what','options'],review:['open','basis']};
 function check(p){
   const bad=[], keys=(o,k,w)=>{for(const x of Object.keys(o||{}))if(!KEYS[k].includes(x))bad.push(`${w}: 형식에 없는 항목 "${x}"`)};
   const src=(o,w)=>{if(typeof o.src!=='string'||!o.src.trim())bad.push(`${w}: 출처(문서와 쪽)가 없습니다`)};
@@ -70,12 +70,15 @@ function check(p){
     for(const a of g.at||[])if(typeof a==='object'){if(!(a.beforeVisit>0))bad.push(`${w}: 먹는 때를 읽을 수 없습니다`);else for(const n of l)if(!V[n])bad.push(`${w}: ${n}일은 예약이 없어 "예약 ${span(a.beforeVisit)} 전"을 쓸 수 없습니다`);else if(V[n].time&&mins(V[n].time)<a.beforeVisit)bad.push(`${w}: ${n}일 먹는 시각이 전날로 넘어갑니다`)}
   }
   for(const o of p.orders||[]){const l=G[o.id]||[];if(o.route===ORAL&&!l.length)bad.push(`${o.name}: 복용 안내가 없습니다`);if(o.route!==ORAL&&l.length)bad.push(`${o.name}: 주사에는 복용 안내를 적지 않습니다`);if(new Set(l).size<l.length)bad.push(`${o.name}: 같은 날의 복용 안내가 두 번 있습니다`)}
-  if(p.next){keys(p.next,'next','다음 진료');src(p.next,'다음 진료');if(!okD(p.next.date))bad.push('다음 진료: 날짜가 아닙니다');if(p.next.time&&!okT(p.next.time))bad.push('다음 진료: 시각은 HH:MM으로 적습니다');for(const t of p.next.tests||[]){keys(t,'test',`검사 ${t.name}`);src(t,`검사 ${t.name}`);if(t.before&&p.next.time&&mins(p.next.time)<t.before)bad.push(`검사 ${t.name}: 마감 시각이 전날로 넘어갑니다`)}}
+  if(p.next){keys(p.next,'next','다음 진료');src(p.next,'다음 진료');if(!okD(p.next.date))bad.push('다음 진료: 날짜가 아닙니다');if(p.next.time&&!okT(p.next.time))bad.push('다음 진료: 시각은 HH:MM으로 적습니다');for(const t of p.next.tests||[]){keys(t,'test',`검사 ${t.name}`);src(t,`검사 ${t.name}`);}if(p.next.before&&okT(p.next.time||'')&&mins(p.next.time)<p.next.before)bad.push('다음 진료: 오실 시각이 전날로 넘어갑니다')}
   // 문서에 흔히 없는 값: 비워 둔 채 지나가지 않게 멈춘다. 사용자가 모른다고 답했을 때만 unknown을 켠다
   const ask=t=>`${t} 사용자에게 묻고 답을 기다립니다. 모른다고 하면 unknown을 true로 적습니다`;
   for(const v of p.visits||[])if(!v.time&&!v.open&&!v.unknown)bad.push(ask(`방문 ${v.date}: 예약 시각이 없습니다. 운영시간(open)을`));
-  for(const t of p.next?.tests||[])if(!t.before&&!t.due&&!t.unknown)bad.push(ask(`검사 ${t.name}: 진료 몇 분 전까지 하는지(before), 시각이 없으면 언제까지인지(due)를`));
-  for(const t of p.next?.tests||[])if(t.before&&t.due)bad.push(`검사 ${t.name}: before와 due는 하나만 적습니다`);
+  if(p.next?.tests?.length){
+    if(p.next.tests.some(t=>'before'in t||'due'in t))bad.push('다음 진료: 오실 시각은 검사마다 적지 않고 next.before에 하나만 적습니다(진료 몇 분 전). 사용자에게 "진료 얼마 전에 오시게 할까요?"라고 묻습니다');
+    else if(!p.next.before&&!p.next.unknown)bad.push(ask('다음 진료: 검사가 있습니다. 진료 몇 분 전에 오시게 할지(next.before)를'));
+  }else if(p.next?.before)bad.push('다음 진료: 검사가 없는데 before가 있습니다');
+  if(p.next?.before&&!(Number.isInteger(p.next.before)&&p.next.before>0))bad.push('다음 진료: before는 분으로 적습니다(2시간이면 120)');
   if(!p.example&&!(typeof p.confirm==='string'&&p.confirm.trim()))bad.push('먹는 약 가운데 문서와 다르게 먹는 약이 있는지, 매일 먹는 약을 언제 시작하는지 사용자에게 묻습니다. 받은 답을 confirm에 적습니다');
   if(!p.example)for(const g of p.guides||[])if((g.at||[]).length>1&&!(typeof g.confirm==='string'&&g.confirm.trim()))bad.push(`${O[g.order]?.name||g.order}: 하루 ${g.at.length}번 먹는 약입니다. 먹는 때를 사용자에게 따로 묻고, 받은 답을 안내의 confirm에 적습니다`);
   // 이름에 설명을 붙이지 않는다
@@ -119,8 +122,9 @@ function page1(p,live,phone){
     return [...Object.entries(one).map(([a,l])=>`${red(a)} ${l.join(', ')}`),...many].map(x=>`<span class="gr">${x}</span>`).join('<span class="pl"> + </span>')};
   const isNow=n=>live&&iso(D(n))===today, cnt=n=>`${n}일${isNow(n)?' <b>오늘</b>':''}`, sd=n=>`${D(n).getMonth()+1}/${D(n).getDate()}`, wd=n=>W[D(n).getDay()];
   const dailyAt=o=>both(p.guides.filter(g=>g.order===o.id).flatMap(g=>g.at).map(a=>when(a,0)));
-  // 검사: 마감이 같은 것끼리 묶는다
-  const tests=()=>{const by={};for(const t of p.next.tests||[]){const k=t.before?p.next.time?clock(p.next.time,t.before):`진료 ${span(t.before)} 전`:t.due?'|'+t.due:'';(by[k]??=[]).push(esc(t.name))}return Object.entries(by).map(([k,l])=>l.join(', ')+(k[0]==='|'?` (${esc(k.slice(1))})`:k?` (${red(phone?k:k+'까지')}${phone?'까지':''})`:'')).join('<br>')};
+  // 검사: 이름을 늘어놓지 않고 "검사 있음 (진료 2시간 전)" 한 줄로 적는다. 이름과 장소는 맨 아래에 있다
+  // 예전에 보낸 링크는 before나 due가 검사마다 있다. 가장 이른 것 하나로 보인다
+  const tests=()=>{const l=p.next.tests||[],b=p.next.before||Math.max(0,...l.map(t=>t.before||0)),k=b?`진료 ${span(b)} 전`:l.some(t=>t.due)?esc(l.find(t=>t.due).due):'';return `검사 있음${k?` (${b?red(k):k})`:''}`};
   // 놓는 방법: 처음 나온 투여 방법끼리 모은다
   const routes=[...new Set(inj.map(o=>o.route))], ways=routes.flatMap(r=>[...new Map(inj.filter(o=>o.route===r).map(o=>[o.name,o])).values()]);
   // 방문 장소: 주사 맞는 날의 장소가 모두 같으면 제목 옆에 한 번, 다르면 날짜마다 적는다
