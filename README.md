@@ -28,7 +28,7 @@ GitHub를 처음 보는 의료진도 따라 할 수 있게 썼습니다. **그�
 <td><b>④ 주사 일정과 관계되는 약</b><br><img src="examples/phone-4-related.png" width="250" alt="날짜마다 언제 무슨 약을 먹는지"><br><br><b>⑤ 다음 검사와 진료 장소</b><br><img src="examples/phone-5-next.png" width="250" alt="채혈, X선, 진료 장소"></td>
 </tr></table>
 
-모두 지어낸 일정이니 따라 하지 마세요. 직접 열어 보기: [예시 PDF](examples/example.pdf), [예시 휴대폰 화면](https://h2robrine.github.io/chemo-calendar/maker/view.html#2.rZVRT9pQFMe_SnOeL0tvK8j67GcwSwwPne0ICQPSFoMxLIB1UdHEB5iYiWGRKVt8QIeKC_tCvaffYbkt0IISq_HxNvf8_v97z_-ebsEGKBIBvaR-LmR1UCyjqBOwMhZfwEpsdUWg2O8JMp6PBPzbYhd9dtgAAqalGhYoIInSckyUY2ISCGjqpgmKRAl81D_lDR0USiBvaLphgrK2BRkNFNBUQwUCOfUzl2D1Lp61WGcP97tAwMgXLf4ZO012-RPPR1i7Am7I25zA-qnTtwVsD3C76rkw8rn0xLYvv0ZJktB4qkzGght6NqR303NrvZCS2xi5zda8EhVxsCuw2gBPhhAiL3E2DdiaXgqxD6-xdsV-NdztCn49evY4NM7u7IUiM2cwM7l0IIT1a-e-yzq7-G3AC_Omh8PmQUjTufnn3HK1gm6sqJug0CnNCnfA3R-y9oj97gckKTJJ00vq_AXw62yHfEnv4thpRufJzwGpj5ttfgR4WjUDtNOv4H7XtfvRL1CaktT1zVA3jo_c6hX7ccr6jdd0w9QLIdjOHm_IxQtsBaR1NZR0fBixRgOPd15CShFIFzOa7r9X7-kG6RsHNEZTBFQLlDXAToXtVMHL6dObp3u3xjNhNWNmLFASYnmmyo_k7AuOVjmO4LhUInHynlApsNi08aEnYL3tfrfhUaUcUk1EKfJDNDUqkSUSJ0muSQmVCI2ThRwCeN_z1p05qJ8nHwqamsny5bNW_OC8tMoPSaSqFIENful-GjTVS83MxJ9MsiVFFHmQsuq6927_DJ1BRZBweCv4Uw_rXeAu5iCUAoF8Qc-BAmJSEcUvdPm1qPhb-Em-mR9JCvmRFTkCJEUgp5csUB7BZBr-bTzpiHqwkyE7a_G9ujlu22QcXNtuaxeCX3NCXIDwNk4ONflJtPfYXUX4gHaHh6foES9tdn7Aw-w8HOBlZZGlVhW3q85NZXrKcvk_.d759dca1)
+모두 지어낸 일정이니 따라 하지 마세요. 직접 열어 보기: [예시 PDF](examples/example.pdf), [예시 휴대폰 화면](https://h2robrine.github.io/chemo-calendar/maker/view.html#2.rZXRThpBFIZfZXOuh2ZnEaRz7TOYJoaLqTslJBTI7mowhgYQG5WaeAEVUzE0UksbL9CiYkNfiDn7Ds3uArugxNV4Obtzvv-fOf_MbMMmMI2AKPCP-YwAZhkbgoCVtpwBrERWVxSKva4SxfOhgn-b8qInD-tAwLS4YQEDTdWWI2o0oiaAgM63TGAaJfBefMgZAhglkDN0YZjA1rYhrQMDnRscCGT5R0dC1jp41pTtfTzoAAEjt2E5n7HdkD9_4PkQK5fgGHInx7F2OupVFWz1cafsujBy2dTEtie_RkmC0FiySMaCmyIT0Lvu2pVuQMmuD-1Gc16JqtjfU2SljycDCJCXHDb12booBNiHV1i5lL_q9k4JPx89uRwak7fVhSIzazDT2ZQvhLWr0V1Htvfwa98pzJkuDhtfApqj63-jG0ctL4wVvgWMTmlWsAP2wUC2hvJ3zydpoUm6KPD5DXC2sxXwpb2JYbsRnhd9Ckg93GzzQ8BT3PTRo14JDzp2tRd-A7Upia9vBbpxfGSXL-X3U9mrv6QbpsgHYLv7TkMunmHLJ63zQNLxfijrdTzefQ4pSSC1kdaFd17do-unbxzQCE0S4BawNcB2Se6Wwc3p45Onc7fHd8Jq2kxbwOJqcabKi-TsCQ5XOY7guFQjMfKWUM232KjifVfBWsv-VoUHldGAajxMkReiqVGNLJEYSTialFCN0BhZyCGAd1133J6DennyoKDzdMYZPmnFC85zq7yQhKpKEth0Nt1Lg87d1Mzc-JObbImpqhOkDF93z-2fwahfUjQc3CjerYe1Djgu5iCUAoFcXmSBgZpgqvqJLr8UFXsNP4lX86NpAT9RFg0BSRLIioIF7AEsSoPPxqOOqAs7GcizJvgPcFwlYAlz3MLJ1XBVtZt7ixDuz8miJo9Ea1_elt5htb2oqlnGnfLoujRdS7H4Hw.924fa768)
 
 ## 차례
 1. [왜 만들었나](#1-왜-만들었나)
@@ -59,7 +59,7 @@ GitHub를 처음 보는 의료진도 따라 할 수 있게 썼습니다. **그�
 | **날짜별 주사** | 가면 무엇을 맞나요? | 주사는 병원에서만 맞습니다. 환자가 스스로 할 일이 없어 용량은 빼고, 약 이름과 놓는 방법, 걸리는 시간만 적습니다. |
 | **주사 일정과 관계되는 약** | 오늘만 먹는 약이 있나요? | 주사 전날, 당일, 다음 날처럼 날마다 달라 가장 헷갈립니다. 약별이 아니라 **날짜별**로 적습니다. 같은 약의 양이 처음과 달라지는 날은 그 양이 **굵은 빨강**으로 나옵니다. |
 | **매일 먹는 약** (주사 일정과 관계없는 약) | 날마다 먹는 약은요? | 날짜마다 되풀이해 적으면 달력이 복잡해져, 맨 위에 한 번만 적습니다. |
-| **다음 진료와 검사** | 다음에는 언제 오나요? | 검사마다 마감이 다를 수 있습니다. 채혈은 "오후 2시까지", X선은 "진료 전까지"처럼 따로 적습니다. |
+| **다음 진료와 검사** | 다음에는 언제 오나요? | 오른쪽 위에는 "검사 있음 (진료 1시간 전)"처럼 **언제까지 오면 되는지** 한 줄만 적습니다. 검사 이름과 장소는 맨 아래에 모읍니다. 자세한 준비는 검사하는 부서에서 안내합니다. |
 
 - **약을 두 묶음으로 나눈 까닭**: 처방에는 보통 약 이름, 한 번 먹는 양, 하루 횟수, 며칠분인지가 있습니다. **어느 날 먹는지는 안내문에만** 있습니다. 그래서 날짜에 매인 약과 매일 먹는 약을 나누어, 날짜는 반드시 안내문에서 가져옵니다.
 - **날짜 세는 법**: 첫 주사일이 1일, 그 전날은 -1일입니다. 0일은 헷갈리기 쉬워 쓰지 않습니다.
@@ -112,9 +112,9 @@ GitHub를 처음 보는 의료진도 따라 할 수 있게 썼습니다. **그�
    - 예약 시각이 없는 날의 주사실 운영시간
    - 하루 두 번 이상 먹는 약의 먹는 때
    - 매일 먹는 약을 시작하는 날
-   - 검사를 진료 얼마 전까지 해야 하는지
+   - 다음 진료 때 검사가 있으면, 진료 얼마 전에 오시게 할지
 4. PDF와 휴대폰 화면 파일을 받습니다. **2쪽을 읽고 원본과 대조한 뒤** 1쪽을 환자에게 줍니다.
-5. 고칠 것은 같은 대화에서 말로 부탁합니다. 예: `X선은 진료 전까지로 바꿔 줘.`
+5. 고칠 것은 같은 대화에서 말로 부탁합니다. 예: `다음 진료에는 1시간 전에 오시게 바꿔 줘.`
 
 ## 5. 휴대폰 링크: 긴 링크와 짧은 링크
 환자에게 그림으로 보내면 메신저가 화질을 낮춰 글씨가 흐려질 수 있습니다. 링크로 보내면 글자가 선명하고, 환자는 로그인이나 앱 설치 없이 봅니다.
