@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>항암 일정</title>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="render.css">
+</head><body>
+<div id="demo" hidden><div class="in"><p style="margin:0"><b>예시 화면입니다.</b> 지어낸 일정이니 따라 하지 마세요.</p></div></div>
+<main><div id="bad" class="in" hidden><h2>일정을 읽을 수 없습니다</h2><p>병원에서 받은 링크를 다시 누르세요. 그래도 안 되면 병원에 링크를 다시 달라고 하세요.</p></div>
+<div class="in" id="p1"></div></main>
+<footer><div class="in"><p><b>병원에서 만든 페이지가 아닙니다.</b> 병원의 지시와 다르면 병원의 지시를 따르세요.</p></div></footer>
+<script src="render.js"></script>
+<script>const DATA=null;</script>
+<script>
+{
+// 보기만 하는 화면. 일정은 make.py가 DATA에 넣어 두었거나, 주소의 # 뒤에 있다
+const $=i=>document.getElementById(i);let day='',plan=null;
+function draw(){day=PLAN.iso(new Date());let h='';try{h=plan?PLAN.view(plan):''}catch{}$('bad').hidden=!!h;$('p1').innerHTML=h;$('demo').hidden=!(h&&plan.example);if(h)document.title=plan.title}
+async function load(){plan=DATA||await PLAN.decode(location.hash.slice(1));draw()}
+addEventListener('hashchange',load);
+const tick=()=>{if(!document.hidden&&PLAN.iso(new Date())!==day)draw()};
+document.addEventListener('visibilitychange',tick);setInterval(tick,60000);
+load();
+}
+</script></body></html>
