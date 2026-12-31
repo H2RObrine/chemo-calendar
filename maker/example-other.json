@@ -30,7 +30,7 @@
   {
    "id": "c",
    "name": "마바정",
-   "dose": "2tab",
+   "dose": "2정",
    "perDay": 3,
    "supplyDays": 5,
    "total": "30tab",
@@ -41,7 +41,7 @@
   {
    "id": "d",
    "name": "사아캡슐",
-   "dose": "1cap",
+   "dose": "1캡슐",
    "perDay": 2,
    "supplyDays": 28,
    "route": "경구",
@@ -50,7 +50,7 @@
   {
    "id": "f",
    "name": "자차정",
-   "dose": "1tab",
+   "dose": "1정",
    "perDay": 1,
    "supplyDays": 7,
    "route": "경구",

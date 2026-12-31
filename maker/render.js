@@ -81,6 +81,14 @@ function check(p){
   if(p.next?.before&&!(Number.isInteger(p.next.before)&&p.next.before>0))bad.push('다음 진료: before는 분으로 적습니다(2시간이면 120)');
   if(!p.example&&!(typeof p.confirm==='string'&&p.confirm.trim()))bad.push('먹는 약 가운데 문서와 다르게 먹는 약이 있는지, 매일 먹는 약을 언제 시작하는지 사용자에게 묻습니다. 받은 답을 confirm에 적습니다');
   if(!p.example)for(const g of p.guides||[])if((g.at||[]).length>1&&!(typeof g.confirm==='string'&&g.confirm.trim()))bad.push(`${O[g.order]?.name||g.order}: 하루 ${g.at.length}번 먹는 약입니다. 먹는 때를 사용자에게 따로 묻고, 받은 답을 안내의 confirm에 적습니다`);
+  // 환자가 보는 양에 Tab, Cap 같은 의료진용 영문 표기를 쓰지 않는다. mg, mL 같은 단위는 둔다
+  const eat=(p.orders||[]).filter(o=>o.route===ORAL&&o.dose), says={};
+  for(const o of eat){
+    const en=(String(o.dose).match(/[A-Za-z]+/g)||[]).filter(x=>!/^(k|m|mc|u|n)?g$|^[mdu]?l$|^cc$|^(m?iu|meq|mmol|kcal)$/i.test(x));
+    if(en.length)bad.push(`${o.name} ${o.dose}: "${en.join(', ')}"는 의료진용 표기입니다. 안내문에 적힌 우리말(알, 정, 포 등)로 적습니다. 안내문에도 없으면 Tab은 정, Cap은 캡슐, pkg는 포로 적습니다. 숫자는 바꾸지 않습니다`);
+    const w=/(알|정|캡슐)$/.exec(plain(o.dose))?.[1];if(w)(says[plain(o.name)]??=new Set()).add(w);
+  }
+  for(const[k,w]of Object.entries(says))if(w.size>1)bad.push(`${k}: 세는 말이 ${[...w].join(', ')}로 섞여 있습니다. 한 가지로만 적습니다(처방전의 말, 없으면 안내문의 말)`);
   // 이름에 설명을 붙이지 않는다
   for(const x of[...(p.orders||[]),...(p.next?.tests||[])])if(/[()（）\[\]]/.test(x.name||''))bad.push(`${x.name}: 이름에는 이름만 적습니다. 괄호 설명은 빼고, 필요하면 2쪽에 적습니다`);
   // 문서와 다르게 정한 값은 2쪽에 남아야 한다
