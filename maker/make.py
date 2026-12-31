@@ -2,11 +2,15 @@
 """일정 형식(plan.json) 하나로 두 쪽 PDF와 환자 휴대폰 화면을 만든다.
 
   python3 make.py plan.json 결과폴더 [--link https://주소/view.html]
+  python3 make.py plan.json 결과폴더 --short 저장소/s https://주소/s/ 링크.txt
+
+--short는 일정을 잠근 파일을 저장소/s에 두고, 여는 열쇠가 든 짧은 링크를 링크.txt에 적는다.
+링크.txt는 저장소 밖에 둔다. 이미 있으면 그 열쇠를 다시 써서 같은 링크의 내용만 바꾼다. cryptography가 필요하다.
 
 값이 빠지거나 어긋나면 무엇이 문제인지 말하고 아무것도 만들지 않는다.
 필요한 것: Python의 playwright와 크롬(chromium).
 """
-import json, shutil, sys
+import hashlib, json, os, secrets, shutil, string, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -14,7 +18,25 @@ HERE = Path(__file__).resolve().parent
 FONT = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">'
 LIMIT = 1054  # A4에서 위아래 여백을 뺀 높이(px)
 
+def lock(text, folder, page, memo):
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    folder, memo = Path(folder).resolve(), Path(memo).resolve()
+    if any((d / '.git').exists() for d in memo.parents):
+        raise SystemExit('링크 파일은 저장소 밖에 두어야 합니다.')
+    k = memo.read_text().strip().split('#')[-1] if memo.exists() else ''.join(secrets.choice(string.ascii_letters + string.digits) for _ in range(22))
+    if len(k) != 22 or not k.isalnum():
+        raise SystemExit('링크 파일에 열쇠가 없습니다.')
+    h, iv = lambda t: hashlib.sha256((k + t).encode()).digest(), os.urandom(12)
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / h(':name')[:8].hex()).write_bytes(iv + AESGCM(h(':key')).encrypt(iv, text.encode(), None))
+    memo.write_text(f'{page}#{k}\n')
+    print(f'짧은 링크를 {memo}에 적었습니다.')
+
 def main():
+    short = None
+    if '--short' in sys.argv:
+        i = sys.argv.index('--short')
+        short, sys.argv[i:i + 4] = sys.argv[i + 1:i + 4], []
     a = [x for x in sys.argv[1:] if x != '--link']
     link = a.pop() if '--link' in sys.argv else None
     plan, out = json.loads(Path(a[0]).read_text('utf-8')), Path(a[1])
@@ -59,6 +81,8 @@ def main():
             print('줄인 비율:', [round(z, 2) for z in fit])
         if link:
             print(link + '#' + g.evaluate('p=>PLAN.encode(p)', plan))
+        if short:
+            lock(g.evaluate('p=>PLAN.encode(p)', plan), *short)
         b.close()
     return 0
 
