@@ -155,7 +155,7 @@ function page1(p,live,phone){
   const go=p.next?[...(p.next.tests||[]),{name:'진료',place:p.next.place}].filter(x=>x.place):[];
   const places=go.length?`<div class="k3"><h3>${name(at(p.next.date))} 검사와 진료 장소</h3>${list(go.map(x=>li(esc(x.name),esc(x.place))))}</div>`:'';
   const busy=DAYS.filter(n=>V[n]||got(n).length), rel=DAYS.filter(n=>got(n).length), related=list(rel.map(n=>li(name(D(n)),line(n))));
-  const title=esc(p.title), per=`${name(D(DAYS[0]))} ~ ${name(D(p.days))}`, from=`(${md(D(1))}부터 매일)`;
+  const title=esc(p.title), per=`${name(D(1))} ~ ${name(D(p.days))}`, from=`(${md(D(1))}부터 매일)`;
   if(phone){
     const by={};for(const o of daily)(by[`${dailyAt(o)} ${amt(o)}|${o.perDay}`]??=[]).push(o);
     return `<h2>${title}</h2><p class="per">${per}</p>
