@@ -18,6 +18,19 @@ const dayOf=(p,s)=>{const k=Math.round((at(s)-at(p.start))/864e5);return k<0?k:k
 const daysOf=(p,o)=>o.days==='daily'?dayList(p).filter(n=>n>0):o.dates?o.dates.map(s=>dayOf(p,s)):o.days;
 // 먹는 약의 날짜는 처방에 없으므로 안내(guides)에서만 온다. 주사의 날짜는 처방(orders)에 적는다
 const isDaily=(p,o)=>o.route===ORAL&&p.guides.some(g=>g.order===o.id&&g.days==='daily');
+// 양이 바뀐 안내: 이름이 같은 먹는 약의 한 번 먹는 양이 처음 먹는 날과 다르면 고른다. 같은 때(아침 등)끼리 견주고, 처음 날에 없던 때면 처음 날의 양들과 견준다
+const plain=x=>String(x??'').replace(/\s+/g,''), much=o=>plain(o.dose).replace(/(알|정|캡슐)$/,''), slot=a=>typeof a==='string'?plain(a):`${a.beforeVisit}분 전`;
+function changed(p){
+  const by={}, out=new Set();
+  for(const g of p.guides){const o=p.orders.find(o=>o.id===g.order);if(o?.route===ORAL)(by[plain(o.name)]??=[]).push({g,o,days:daysOf(p,g)})}
+  for(const l of Object.values(by)){
+    const first=Math.min(...l.flatMap(x=>x.days)), base=l.filter(x=>x.days.includes(first)), was={};
+    for(const{g,o}of base)for(const a of g.at)(was[slot(a)]??=[]).push(much(o));
+    const all=base.map(x=>much(x.o));
+    for(const{g,o}of l)if(g.at.some(a=>!(was[slot(a)]||all).includes(much(o))))out.add(g);
+  }
+  return out;
+}
 
 // ---------- 검사: 빠지거나 어긋난 값을 찾는다. 값을 채우거나 고치지 않는다
 const KEYS={plan:['v','example','title','start','days','before','orders','guides','visits','next','undecided','confirm','review'],order:['id','name','dose','perDay','supplyDays','total','sig','route','time','days','dates','strong','doc','src'],guide:['order','days','dates','at','confirm','doc','src'],visit:['date','time','open','unknown','place','what','src'],next:['date','time','place','tests','src'],test:['name','before','due','unknown','place','src'],undecided:['what','options'],review:['open','basis']};
@@ -78,6 +91,7 @@ function notes(p){
   const out=[];
   for(const o of p.orders)if(o.route===ORAL&&Number.isInteger(o.supplyDays)){const l=p.guides.filter(g=>g.order===o.id).flatMap(g=>daysOf(p,g)).length;
     if(isDaily(p,o)?o.supplyDays<p.days:o.supplyDays!==l)out.push(`${o.name} ${o.dose}: 처방은 ${o.supplyDays}일분인데 이 일정에는 ${l}일 먹는 것으로 되어 있습니다`)}
+  for(const g of changed(p)){const o=p.orders.find(o=>o.id===g.order);out.push(`${o.name} ${o.dose}: 처음 먹는 양과 달라 빨갛게 표시합니다(${daysOf(p,g).map(n=>md(dateOf(p,n))).join(', ')}). 문서와 맞는지 봅니다`)}
   for(const v of p.visits||[])if(!v.time)out.push(`${v.date}: 예약 시각이 문서에 없습니다`);
   for(const v of p.visits||[])if(!v.place)out.push(`${v.date}: 방문 장소가 없습니다`);
   return out;
@@ -89,17 +103,19 @@ function page1(p,live,phone){
   const DAYS=dayList(p), D=n=>dateOf(p,n), today=iso(new Date()), O=Object.fromEntries(p.orders.map(o=>[o.id,o]));
   const V=Object.fromEntries((p.visits||[]).map(v=>[dayOf(p,v.date),v])), VISIT=DAYS.filter(n=>V[n]);
   const inj=p.orders.filter(o=>o.route!==ORAL), daily=p.orders.filter(o=>isDaily(p,o));
-  const amt=o=>o.strong?red(`<b>${esc(o.dose)}</b>`):esc(o.dose);
+  // 바뀐 양은 도구가 스스로 굵은 빨강으로 보인다. 양이 한 가지뿐인 약만 strong을 따른다
+  const hot=changed(p), kinds=o=>new Set(p.orders.filter(x=>x.route===ORAL&&plain(x.name)===plain(o.name)).map(much)).size;
+  const amt=(o,g)=>(g?hot.has(g):p.guides.some(x=>x.order===o.id&&hot.has(x)))||(o.strong&&kinds(o)===1)?red(`<b>${esc(o.dose)}</b>`):esc(o.dose);
   // 그날 먹는 약: 처방 순서대로 [{o, at:[먹는 때]}]
-  const got=n=>p.orders.filter(o=>o.route===ORAL&&!isDaily(p,o)).flatMap(o=>p.guides.filter(g=>g.order===o.id&&daysOf(p,g).includes(n)).map(g=>({o,at:g.at})));
+  const got=n=>p.orders.filter(o=>o.route===ORAL&&!isDaily(p,o)).flatMap(o=>p.guides.filter(g=>g.order===o.id&&daysOf(p,g).includes(n)).map(g=>({o,g,at:g.at})));
   const visit=n=>V[n].time?clock(V[n].time):V[n].open?esc(V[n].open).replace('~','<wbr>~'):'시간 확인';
   const when=(a,n)=>typeof a==='string'?esc(a):V[n]?.time?clock(V[n].time,a.beforeVisit):`예약 ${span(a.beforeVisit)} 전`;
-  const cell=n=>got(n).map(({o,at})=>`${esc(o.name)} ${amt(o)}${at.length>1?`씩 ${at.length}회`:''}`).join('<br>');
+  const cell=n=>got(n).map(({o,g,at})=>`${esc(o.name)} ${amt(o,g)}${at.length>1?`씩 ${at.length}회`:''}`).join('<br>');
   const both=l=>l.every(x=>/^\S+ 식후$/.test(x))?l.map(x=>x.slice(0,-3)).join(', ')+' 식후':l.join(', ');
   // 날짜별 한 줄: 한 번 먹는 약은 먹는 때로 묶고, 여러 번 먹는 약은 "아침, 저녁 식후 ○○ 1알씩"처럼 따로 적는다
   const line=n=>{
     const one={},many=[];
-    for(const{o,at}of got(n)){const l=at.map(a=>when(a,n));l.length>1?many.push(`${red(both(l))} ${esc(o.name)}&nbsp;${amt(o)}씩`):(one[l[0]]??=[]).push(`${esc(o.name)}&nbsp;${amt(o)}`)}
+    for(const{o,g,at}of got(n)){const l=at.map(a=>when(a,n));l.length>1?many.push(`${red(both(l))} ${esc(o.name)}&nbsp;${amt(o,g)}씩`):(one[l[0]]??=[]).push(`${esc(o.name)}&nbsp;${amt(o,g)}`)}
     return [...Object.entries(one).map(([a,l])=>`${red(a)} ${l.join(', ')}`),...many].map(x=>`<span class="gr">${x}</span>`).join('<span class="pl"> + </span>')};
   const isNow=n=>live&&iso(D(n))===today, cnt=n=>`${n}일${isNow(n)?' <b>오늘</b>':''}`, sd=n=>`${D(n).getMonth()+1}/${D(n).getDate()}`, wd=n=>W[D(n).getDay()];
   const dailyAt=o=>both(p.guides.filter(g=>g.order===o.id).flatMap(g=>g.at).map(a=>when(a,0)));
