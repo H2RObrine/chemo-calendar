@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D-VD 1차 일정 작성 (병원용)</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="schedule.css">
+<style>
+#out{border-top:2px solid var(--ink);margin-top:24px}#url{display:block;width:100%;max-width:none;font-size:15px}
+a.b{display:inline-flex;align-items:center;min-height:48px;border:1px solid #8c92a8;border-radius:10px;padding:0 14px;font-weight:700;color:inherit;text-decoration:none}
+.scr{overflow-x:auto}#sheet{width:190mm;margin-top:12px}#sheet>div{border:1px solid #9aa0b5;padding:9mm 10mm;width:212mm;margin-bottom:16px}.scr #sheet{width:212mm}
+@media print{body.pr>*{display:none!important}body.pr>#out{display:block!important;border:0;margin:0}body.pr #out>*{display:none!important}body.pr #out>.scr{display:block!important;overflow:visible;padding:0;max-width:none}#sheet,.scr #sheet{width:auto;margin:0}#sheet>div{border:0;padding:0;margin:0;width:auto}}
+@media screen and (min-width:800px){#times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px}}
+</style></head><body>
+<main class="in">
+<h1 style="font-size:27px">D-VD 1차 일정 작성</h1>
+<p>병원에서 쓰는 화면입니다. 값을 넣으면 두 쪽 문서와 환자용 휴대폰 링크가 나옵니다. <b>이름, 등록번호, 생년월일은 넣지 마세요.</b></p>
+<p>약과 용량은 「항암화학요법(D-VD) 안내」를 따른 값입니다. 처방이 이와 다르면 이 화면을 쓰지 마세요.</p>
+<p class="hint">주사와 약은 「항암화학요법(D-VD) 안내」의 1차 일정을 옮긴 것입니다. 주사는 1쪽 표와 1·2쪽 그림, 덱사하이는 1쪽 표와 3쪽, 나머지 약은 3쪽을 따랐습니다. 에크로바, 셉트린, 칼디업을 며칠부터 먹는지는 안내문에 없어 첫 주사일부터로 적었습니다. 병원에 확인하세요.</p>
+<form id="f" novalidate>
+<fieldset><legend>첫 주사일</legend><label for="start">1차 첫 주사를 맞는 날</label><input type="date" id="start" min="2020-01-01" max="2099-12-31"><p class="ask" id="err" role="alert"></p></fieldset>
+<fieldset><legend>병원 가는 시간</legend><p class="hint">예약 시간이 없는 날은 비워 두세요.</p><div id="times"></div></fieldset>
+<fieldset><legend>예약 없는 날의 운영시간</legend><p class="hint">병원마다 다르니 직접 넣으세요. 시간을 비워 둔 날에 보입니다. 모르면 비워 두세요. 이 값은 다음 작성을 위해 이 컴퓨터에 남습니다. 공휴일은 이 화면이 구분하지 못합니다.</p>
+<label for="h0">평일 시작</label><input type="time" id="h0"><label for="h1">평일 끝</label><input type="time" id="h1"><label for="h2">토·일요일 시작</label><input type="time" id="h2"><label for="h3">토·일요일 끝</label><input type="time" id="h3"><p class="ask" id="herr" role="alert"></p></fieldset>
+<fieldset><legend>처방받은 약</legend><p class="hint">처방받은 약만 고르세요.</p><div id="meds"></div><div class="btns"><button type="button" id="all">모두 고르기</button></div></fieldset>
+<fieldset><legend>덱사하이 용량</legend><p class="hint">덱사메타손 주사 다음 날(2, 5, 9, 12일째) 먹는 양입니다. 안내문 1쪽은 2.5정, 3쪽은 5알로 다르니 병원에 확인하세요. 16일째는 두 쪽 모두 1정입니다.</p>
+<label class="o"><input type="radio" name="dexa" id="dx0" value="">아직 확인하지 않음</label><label class="o"><input type="radio" name="dexa" id="dx1" value="2.5정">2.5정</label><label class="o"><input type="radio" name="dexa" id="dx2" value="5정">5정(5알)</label></fieldset>
+<fieldset><legend>가스터 두 번째 먹는 때</legend><p class="hint">하루 2회 중 첫 번째는 아침 식후입니다. 안내문 3쪽에는 취침 전으로 적혀 있습니다. 저녁 식후로 안내받았다면 저녁 식후를 고르세요.</p>
+<label class="o"><input type="radio" name="gas" id="gs0" value="">아직 확인하지 않음</label><label class="o"><input type="radio" name="gas" id="gs1" value="저녁 식후">저녁 식후</label><label class="o"><input type="radio" name="gas" id="gs2" value="취침 전">취침 전</label></fieldset>
+<fieldset><legend>다음 진료일</legend><label for="nd">날짜</label><input type="date" id="nd" min="2020-01-01" max="2099-12-31"><label for="nt">시간</label><input type="time" id="nt"><label for="nn">진료 전에 할 검사</label><input type="text" id="nn" maxlength="40" placeholder="예: 채혈"><p class="hint">검사 이름만 쓰세요. 이름, 등록번호, 생년월일은 쓰지 마세요.</p><label for="nh">검사는 진료 몇 시간 전까지</label><input type="number" id="nh" min="1" max="12" step="1" inputmode="numeric"><p class="hint">병원마다 다르니 직접 넣으세요. 모르면 비워 두세요.</p><p class="ask" id="nherr" role="alert"></p></fieldset>
+<div class="btns"><button class="go" type="submit">문서와 링크 만들기</button><button type="button" id="new">새로 작성하기</button></div>
+</form><p id="gen" class="ask" role="alert"></p></main>
+<div id="out" hidden><div class="in">
+<h2 id="ot" tabindex="-1">1. 문서 검토하고 인쇄하기</h2>
+<p>1쪽은 환자용, 2쪽은 의료진 검토 사항입니다. 2쪽을 검토한 뒤 1쪽을 환자에게 주세요. 인쇄 창에서 PDF로 저장할 수도 있습니다.</p>
+<div class="btns"><button class="go" id="print" type="button">두 쪽 인쇄하기</button></div>
+<h2 style="margin-top:28px">2. 환자에게 링크 보내기</h2>
+<p>환자는 이 링크로 일정을 보기만 합니다. 링크를 가진 사람은 누구나 일정을 볼 수 있으니 환자에게만 보내세요.</p>
+<p class="ask" id="local" hidden>아직 웹 서버에 올리지 않아 이 링크는 이 컴퓨터에서만 열립니다. 환자에게 보내지 마세요.</p>
+<label for="url">환자용 링크</label><input type="text" id="url" readonly>
+<div class="btns"><button class="go" id="copy" type="button">링크 복사</button><a class="b" id="see" target="_blank" rel="noopener">환자 화면 열어 보기</a></div><p id="done" role="status"></p>
+<h2 style="margin-top:28px">문서 미리 보기</h2></div>
+<div class="in scr"><div id="sheet"></div></div></div>
+<footer><div class="in"><p><b>병원에서 만든 페이지가 아닙니다.</b> 병원의 지시와 다르면 병원의 지시를 따르세요.</p></div></footer>
+<script src="schedule.js"></script>
+<script>
+{
+const {MEDS,ASK,HK,TXT,VISIT,at,okD,name,blank,clean,left}=DVD, $=i=>document.getElementById(i);
+const KEY='dvd-hospital-1', KEEP=[...HK,'nh']; // 병원마다 같은 값만 이 컴퓨터에 남긴다. 환자 일정은 저장하지 않는다
+let draft=blank();
+try{const k=JSON.parse(localStorage.getItem(KEY))||{};for(const x of KEEP)if(typeof k[x]==='string')draft[x]=k[x]}catch{}
+$('meds').innerHTML=MEDS.map((m,i)=>`<label class="o"><input type="checkbox" id="m${i}" value="${m}">${m}</label>`).join('');
+$('times').innerHTML=VISIT.map(n=>`<div><label for="t${n}" id="l${n}"></label><input type="time" id="t${n}"></div>`).join('');
+const labels=()=>{for(const n of VISIT)$('l'+n).textContent=okD(draft.start)?name(at(draft.start,n-1)):`${n}일째`};
+const radios=k=>[...document.querySelectorAll(`[name=${k}]`)];
+function fill(){
+  $('start').value=draft.start;for(const n of VISIT)$('t'+n).value=draft.times[n]||'';
+  MEDS.forEach((m,i)=>$('m'+i).checked=draft.meds.includes(m));
+  for(const k of ASK)for(const r of radios(k))r.checked=r.value===draft[k];
+  for(const k of TXT)$(k).value=draft[k];labels();
+}
+function read(){
+  draft.start=$('start').value;draft.times={};for(const n of VISIT)if($('t'+n).value)draft.times[n]=$('t'+n).value;
+  draft.meds=MEDS.filter((m,i)=>$('m'+i).checked);
+  for(const k of ASK)draft[k]=radios(k).find(r=>r.checked)?.value||'';
+  for(const k of TXT)draft[k]=$(k).value;
+}
+// 값이 바뀌면 앞서 만든 문서와 링크를 감춰, 옛 값이 나가지 않게 한다
+function stale(){if(!$('out').hidden)$('gen').textContent='값이 바뀌어 앞서 만든 문서와 링크를 감췄습니다. 다시 만드세요.';$('out').hidden=true;$('sheet').innerHTML=$('url').value=$('done').textContent='';$('see').removeAttribute('href');document.body.classList.remove('pr')}
+$('f').addEventListener('input',e=>{
+  const old=draft.start;read();stale();
+  // 첫 주사일이 바뀌면 옛 예약 시간이 새 날짜에 붙지 않게 비운다
+  if(e.target.id==='start'&&draft.start!==old){
+    if(okD(old)&&(Object.keys(draft.times).length||draft.nd)){draft.times={};draft.nd=draft.nt=draft.nn='';fill();$('err').textContent='첫 주사일이 바뀌어 병원 시간과 다음 진료일을 비웠습니다. 다시 넣으세요.'}
+    labels();
+  }
+});
+$('all').addEventListener('click',()=>{MEDS.forEach((m,i)=>$('m'+i).checked=true);read();stale()});
+$('new').addEventListener('click',()=>{const k=draft;draft=blank();for(const x of KEEP)draft[x]=k[x];fill();stale();for(const i of['gen','err','herr','nherr'])$(i).textContent='';scrollTo(0,0);$('start').focus({preventScroll:true})});
+$('f').addEventListener('submit',e=>{
+  e.preventDefault();read();stale();
+  for(const i of['gen','err','herr','nherr'])$(i).textContent='';
+  const c=clean(draft), stop=(id,msg,f)=>{$(id).textContent=msg;f?.focus()};
+  if(!c)return stop('err','첫 주사일을 넣으세요.',$('start'));
+  for(const[a,z]of[['h0','h1'],['h2','h3']])if((draft[a]||draft[z])&&!c[a])return stop('herr','운영시간은 시작과 끝을 모두 넣고, 끝이 시작보다 늦어야 합니다.',$(a));
+  if($('nh').value&&!c.nh||$('nh').validity.badInput)return stop('nherr','1부터 12까지의 숫자로 넣으세요.',$('nh'));
+  if(!c.nd&&(c.nt||c.nn))return stop('nherr','다음 진료일의 날짜를 넣으세요.',$('nd'));
+  const l=left(c);if(l.length)return stop('gen',`먼저 정하세요: ${l.join(', ')}`);
+  try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,c[k]]))))}catch{}
+  // 웹 서버에서는 폴더 주소만으로 환자 화면(index.html)이 열린다
+  const file=location.protocol==='file:', u=new URL(file?'index.html':'./',location.href);u.search='';u.hash=DVD.encode(c);
+  $('url').value=$('see').href=u.href;$('local').hidden=!file&&!['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+  $('sheet').innerHTML=DVD.sheet(c);document.body.classList.add('pr');$('out').hidden=false;$('ot').focus({preventScroll:true});$('out').scrollIntoView();
+});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('url').value);$('done').textContent='복사했습니다. 메시지에 붙여 넣어 보내세요.'}catch{$('url').focus();$('url').select();$('done').textContent='자동으로 복사하지 못했습니다. 위의 링크를 직접 복사하세요.'}});
+const title=document.title;
+addEventListener('beforeprint',()=>{if(!$('out').hidden)document.title='D-VD_1차_3주_캘린더'});addEventListener('afterprint',()=>document.title=title);
+$('print').addEventListener('click',()=>print());
+fill();
+}
+</script></body></html>
