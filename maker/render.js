@@ -20,7 +20,7 @@ const daysOf=(p,o)=>o.days==='daily'?dayList(p).filter(n=>n>0):o.dates?o.dates.m
 const isDaily=(p,o)=>o.route===ORAL&&p.guides.some(g=>g.order===o.id&&g.days==='daily');
 
 // ---------- 검사: 빠지거나 어긋난 값을 찾는다. 값을 채우거나 고치지 않는다
-const KEYS={plan:['v','example','title','start','days','before','orders','guides','visits','next','undecided','review'],order:['id','name','dose','perDay','supplyDays','total','sig','route','time','days','dates','strong','src'],guide:['order','days','dates','at','src'],visit:['date','time','open','place','what','src'],next:['date','time','place','tests','src'],test:['name','before','place','src'],undecided:['what','options'],review:['open','basis']};
+const KEYS={plan:['v','example','title','start','days','before','orders','guides','visits','next','undecided','confirm','review'],order:['id','name','dose','perDay','supplyDays','total','sig','route','time','days','dates','strong','doc','src'],guide:['order','days','dates','at','doc','src'],visit:['date','time','open','unknown','place','what','src'],next:['date','time','place','tests','src'],test:['name','before','unknown','place','src'],undecided:['what','options'],review:['open','basis']};
 function check(p){
   const bad=[], keys=(o,k,w)=>{for(const x of Object.keys(o||{}))if(!KEYS[k].includes(x))bad.push(`${w}: 형식에 없는 항목 "${x}"`)};
   const src=(o,w)=>{if(typeof o.src!=='string'||!o.src.trim())bad.push(`${w}: 출처(문서와 쪽)가 없습니다`)};
@@ -58,6 +58,13 @@ function check(p){
   }
   for(const o of p.orders||[]){const l=G[o.id]||[];if(o.route===ORAL&&!l.length)bad.push(`${o.name}: 복용 안내가 없습니다`);if(o.route!==ORAL&&l.length)bad.push(`${o.name}: 주사에는 복용 안내를 적지 않습니다`);if(new Set(l).size<l.length)bad.push(`${o.name}: 같은 날의 복용 안내가 두 번 있습니다`)}
   if(p.next){keys(p.next,'next','다음 진료');src(p.next,'다음 진료');if(!okD(p.next.date))bad.push('다음 진료: 날짜가 아닙니다');if(p.next.time&&!okT(p.next.time))bad.push('다음 진료: 시각은 HH:MM으로 적습니다');for(const t of p.next.tests||[]){keys(t,'test',`검사 ${t.name}`);src(t,`검사 ${t.name}`);if(t.before&&p.next.time&&mins(p.next.time)<t.before)bad.push(`검사 ${t.name}: 마감 시각이 전날로 넘어갑니다`)}}
+  // 문서에 흔히 없는 값: 비워 둔 채 지나가지 않게 멈춘다. 사용자가 모른다고 답했을 때만 unknown을 켠다
+  const ask=t=>`${t} 사용자에게 묻고 답을 기다립니다. 모른다고 하면 unknown을 true로 적습니다`;
+  for(const v of p.visits||[])if(!v.time&&!v.open&&!v.unknown)bad.push(ask(`방문 ${v.date}: 예약 시각이 없습니다. 운영시간(open)을`));
+  for(const t of p.next?.tests||[])if(!t.before&&!t.unknown)bad.push(ask(`검사 ${t.name}: 진료 몇 분 전까지 하는지(before)를`));
+  if(!p.example&&!(typeof p.confirm==='string'&&p.confirm.trim()))bad.push('먹는 약의 양, 횟수, 먹는 때, 먹는 날을 표로 사용자에게 보여 주고 맞는지 묻습니다. 받은 답을 confirm에 적습니다');
+  // 문서와 다르게 정한 값은 2쪽에 남아야 한다
+  for(const x of[...(p.orders||[]),...(p.guides||[])])if(x.doc){const n=x.name||O[x.order]?.name;if(!(p.review?.open||[]).some(r=>r.join(' ').includes(n)))bad.push(`${n}: 문서와 다른 값인데(${x.doc}) 확인이 필요한 사항(review.open)에 없습니다`)}
   if(!p.review?.open||!p.review?.basis?.length)bad.push('의료진 검토 사항(review.open, review.basis)이 없습니다');
   return bad;
 }
@@ -131,7 +138,7 @@ const page2=p=>`<div class="p2"><h2>의료진 검토 사항</h2>
 <h3>확인이 필요한 사항</h3>${p.review.open.length?list(p.review.open.map(([a,b])=>li(esc(a),esc(b)))):'<p>없음</p>'}
 <h3>일정표 작성 근거</h3>${list(p.review.basis.map(([a,b])=>li(esc(a),esc(b))))}</div>`;
 // 환자 화면에 넣을 것만 남긴다: 출처와 검토 사항을 뺀다
-function forPatient(p){const{review,undecided,...o}=structuredClone(p);for(const x of[...o.orders,...o.guides,...(o.visits||[]),...(o.next?[o.next,...(o.next.tests||[])]:[])])for(const k of['src','supplyDays','total','sig'])delete x[k];return o}
+function forPatient(p){const{review,undecided,confirm,...o}=structuredClone(p);for(const x of[...o.orders,...o.guides,...(o.visits||[]),...(o.next?[o.next,...(o.next.tests||[])]:[])])for(const k of['src','doc','unknown','supplyDays','total','sig'])delete x[k];return o}
 // 환자용 링크: 주소의 # 뒤에 압축해서 담는다. 서버로 가지 않지만 암호가 아니다
 const pipe=async(b,s)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(s)).arrayBuffer());
 const sum=x=>{let h=2166136261;for(const c of x)h=Math.imul(h^c.charCodeAt(0),16777619);return(h>>>0).toString(16).padStart(8,'0')};

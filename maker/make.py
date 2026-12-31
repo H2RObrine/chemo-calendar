@@ -10,12 +10,15 @@
 값이 빠지거나 어긋나면 무엇이 문제인지 말하고 아무것도 만들지 않는다.
 필요한 것: Python의 playwright와 크롬(chromium).
 """
-import hashlib, json, os, secrets, shutil, string, sys
+import base64, hashlib, json, os, secrets, shutil, string, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).resolve().parent
-FONT = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">'
+# 글꼴은 이 폴더에 있는 것을 쓴다. 인터넷이 막힌 곳에서도 PDF 모양이 같다
+FONT = '<style>' + ''.join(
+    f'@font-face{{font-family:"IBM Plex Sans KR";font-weight:{w};src:url(data:font/woff2;base64,{base64.b64encode((HERE / "fonts" / f"IBMPlexSansKR-{n}.woff2").read_bytes()).decode()})}}'
+    for w, n in ((400, 'Regular'), (600, 'SemiBold'), (700, 'Bold'))) + '</style>'
 LIMIT = 1054  # A4에서 위아래 여백을 뺀 높이(px)
 
 def lock(text, folder, page, memo):
@@ -55,7 +58,7 @@ def main():
         g.emulate_media(media='print')
         g.evaluate('document.fonts.ready')
         if not g.evaluate('[...document.fonts].some(f=>f.status==="loaded")'):
-            print('글꼴(IBM Plex Sans KR)을 받지 못해 모양이 다를 수 있습니다.')
+            print('글꼴(fonts 폴더)을 읽지 못해 모양이 다를 수 있습니다.')
         # 약이 많아 한 쪽을 넘으면 그 쪽만 조금씩 줄인다. 80%로도 안 되면 멈춘다
         fit = g.evaluate('''m=>[...document.querySelectorAll('#sheet>div')].map(d=>{let z=1;while(d.getBoundingClientRect().height>m&&z>.8){z-=.02;d.style.zoom=z}return d.getBoundingClientRect().height>m?0:z})''', LIMIT)
         if 0 in fit:
