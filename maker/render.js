@@ -20,7 +20,7 @@ const daysOf=(p,o)=>o.days==='daily'?dayList(p).filter(n=>n>0):o.dates?o.dates.m
 const isDaily=(p,o)=>o.route===ORAL&&p.guides.some(g=>g.order===o.id&&g.days==='daily');
 
 // ---------- 검사: 빠지거나 어긋난 값을 찾는다. 값을 채우거나 고치지 않는다
-const KEYS={plan:['v','example','title','start','days','before','orders','guides','visits','next','undecided','review'],order:['id','name','dose','perDay','supplyDays','total','sig','route','time','days','dates','strong','src'],guide:['order','days','dates','at','src'],visit:['date','time','open','what','src'],next:['date','time','tests','src'],test:['name','before','src'],undecided:['what','options'],review:['open','basis']};
+const KEYS={plan:['v','example','title','start','days','before','orders','guides','visits','next','undecided','review'],order:['id','name','dose','perDay','supplyDays','total','sig','route','time','days','dates','strong','src'],guide:['order','days','dates','at','src'],visit:['date','time','open','place','what','src'],next:['date','time','tests','src'],test:['name','before','src'],undecided:['what','options'],review:['open','basis']};
 function check(p){
   const bad=[], keys=(o,k,w)=>{for(const x of Object.keys(o||{}))if(!KEYS[k].includes(x))bad.push(`${w}: 형식에 없는 항목 "${x}"`)};
   const src=(o,w)=>{if(typeof o.src!=='string'||!o.src.trim())bad.push(`${w}: 출처(문서와 쪽)가 없습니다`)};
@@ -38,9 +38,8 @@ function check(p){
     const w=`처방 ${o.name||o.id}`;keys(o,'order',w);src(o,w);
     if(!o.id||O[o.id])bad.push(`${w}: id가 없거나 겹칩니다`);O[o.id]=o;
     if(!o.name||!o.route)bad.push(`${w}: 약 이름이나 투여 방법이 없습니다`);
-    if(!(Number.isInteger(o.perDay)&&o.perDay>0))bad.push(`${w}: 하루 횟수가 없습니다`);
-    if(o.route===ORAL&&!o.dose)bad.push(`${w}: 한 번 먹는 양이 없습니다`);
-    if(!('dose' in o))bad.push(`${w}: 용량(dose)이 없습니다. 문서에 없으면 null로 적습니다`);
+    if(o.route===ORAL){if(!(Number.isInteger(o.perDay)&&o.perDay>0))bad.push(`${w}: 하루 횟수가 없습니다`);if(!o.dose)bad.push(`${w}: 한 번 먹는 양이 없습니다`)}
+    else for(const k of['dose','perDay','supplyDays','total','sig'])if(k in o)bad.push(`${w}: 주사에는 용량과 용법(${k})을 적지 않습니다`);
     if([o.dose,o.perDay,o.supplyDays,o.total].includes('*'))bad.push(`${w}: 처방에 "*"로 적힌 값이 있습니다. 확인해서 넣거나 undecided에 적습니다`);
     if(o.route===ORAL){if(o.days||o.dates)bad.push(`${w}: 먹는 날은 처방이 아니라 안내(guides)에 적습니다`)}else if(o.days==='daily')bad.push(`${w}: 주사는 날짜를 하나씩 적습니다`);else nums(daysOf(p,o),w);
   }
@@ -68,8 +67,8 @@ function notes(p){
   const out=[];
   for(const o of p.orders)if(o.route===ORAL&&Number.isInteger(o.supplyDays)){const l=p.guides.filter(g=>g.order===o.id).flatMap(g=>daysOf(p,g)).length;
     if(isDaily(p,o)?o.supplyDays<p.days:o.supplyDays!==l)out.push(`${o.name} ${o.dose}: 처방은 ${o.supplyDays}일분인데 이 일정에는 ${l}일 먹는 것으로 되어 있습니다`)}
-  for(const o of p.orders)if(o.route!==ORAL&&!o.dose)out.push(`${o.name}: 용량이 문서에 없습니다`);
   for(const v of p.visits||[])if(!v.time)out.push(`${v.date}: 예약 시각이 문서에 없습니다`);
+  for(const v of p.visits||[])if(!v.place)out.push(`${v.date}: 방문 장소가 없습니다`);
   return out;
 }
 
@@ -97,8 +96,11 @@ function page1(p,live,phone){
   const tests=()=>{const by={};for(const t of p.next.tests||[]){const k=t.before?p.next.time?clock(p.next.time,t.before):`진료 ${span(t.before)} 전`:'';(by[k]??=[]).push(esc(t.name))}return Object.entries(by).map(([k,l])=>l.join(', ')+(k?` (${red(phone?k:k+'까지')}${phone?'까지':''})`:'')).join('<br>')};
   // 놓는 방법: 처음 나온 투여 방법끼리 모은다
   const routes=[...new Set(inj.map(o=>o.route))], ways=routes.flatMap(r=>[...new Map(inj.filter(o=>o.route===r).map(o=>[o.name,o])).values()]);
-  const shots=inj.length?`<h3>날짜별 주사</h3>${list(VISIT.filter(n=>inj.some(o=>daysOf(p,o).includes(n))).map(n=>li(name(D(n)),[...new Set(inj.filter(o=>daysOf(p,o).includes(n)).map(o=>esc(o.name)))].join(', '))))}
-<h4>놓는 방법과 걸리는 시간</h4>${list(ways.map(o=>li(esc(o.name),esc(o.route)+(o.time?`, ${o.strong?red(`<b>${esc(o.time)}</b>`):esc(o.time)}`:''))))}`:'';
+  // 방문 장소: 주사 맞는 날의 장소가 모두 같으면 제목 옆에 한 번, 다르면 날짜마다 적는다
+  const INJ=VISIT.filter(n=>inj.some(o=>daysOf(p,o).includes(n))), one=new Set(INJ.map(n=>V[n].place||'')).size===1&&V[INJ[0]].place, where=n=>V[n].place?` (${esc(V[n].place)})`:'';
+  const etc=VISIT.filter(n=>V[n].what);
+  const shots=(inj.length?`<h3>날짜별 주사${one?` <span class="at">(방문장소: ${esc(one)})</span>`:''}</h3>${list(INJ.map(n=>li(name(D(n)),[...new Set(inj.filter(o=>daysOf(p,o).includes(n)).map(o=>esc(o.name)))].join(', ')+(one?'':where(n)))))}
+<h4>놓는 방법과 걸리는 시간</h4>${list(ways.map(o=>li(esc(o.name),esc(o.route)+(o.time?`, ${o.strong?red(`<b>${esc(o.time)}</b>`):esc(o.time)}`:''))))}`:'')+(!phone&&etc.length?`<h4>그 밖의 병원 방문</h4>${list(etc.map(n=>li(name(D(n)),esc(V[n].what)+where(n))))}`:'');
   const busy=DAYS.filter(n=>V[n]||got(n).length), rel=DAYS.filter(n=>got(n).length), related=list(rel.map(n=>li(name(D(n)),line(n))));
   const title=esc(p.title), per=`${name(D(DAYS[0]))} ~ ${name(D(p.days))}`, from=`(${md(D(1))}부터 매일)`;
   if(phone){
@@ -107,7 +109,7 @@ function page1(p,live,phone){
 ${daily.length?`<h3><span class="bl">매일 먹는 약</span> ${from}</h3><ul class="dly">${Object.entries(by).map(([k,l])=>li(l.map(o=>esc(o.name)).join(', '),k.split('|')[0]+(l.length>1||l[0].perDay>1?'씩':''))).join('')}</ul>`:''}
 <h3>일정</h3>
 ${busy.map(n=>`<div class="dr${isNow(n)?' now':''}"${isNow(n)?' aria-current="date"':''}><div><strong>${sd(n)}</strong><small>${wd(n)}요일</small><small>${cnt(n)}</small></div><div class="h r">${V[n]?`병원<br>${visit(n)}`:''}</div><div>${cell(n)}</div></div>`).join('')}
-<h3>병원 방문하는 날</h3>${list([...VISIT.map(n=>li(name(D(n)),`${red(`<b>${visit(n)}</b>`)} ${esc(V[n].what||'주사')}`)),p.next?li(name(at(p.next.date)),`${red(`<b>${p.next.time?clock(p.next.time):'시간 확인'}</b>`)} 다음 진료${p.next.tests?.length?`<br>${tests()}`:''}`):''])}
+<h3>병원 방문하는 날</h3>${list([...VISIT.map(n=>li(name(D(n)),`${red(`<b>${visit(n)}</b>`)} ${V[n].what?esc(V[n].what)+where(n):'주사'}`)),p.next?li(name(at(p.next.date)),`${red(`<b>${p.next.time?clock(p.next.time):'시간 확인'}</b>`)} 다음 진료${p.next.tests?.length?`<br>${tests()}`:''}`):''])}
 ${shots}
 ${rel.length?`<h3 class="r">주사 일정과 관계되는 약</h3>${related}`:''}`;
   }

@@ -34,6 +34,8 @@ footer{border-top:2px solid var(--ink);margin-top:24px;font-size:16px;color:var(
 #sheet .c{border:1px solid #c3c7d6;border-radius:8px;padding:4px 5px;font-size:12px;line-height:1.22}#sheet .c strong{font-size:18px;display:block}#sheet .c small{display:block;font-size:11px;color:#565b72}#sheet .c .h{display:block;min-height:2.44em;font-weight:700;letter-spacing:-.3px}
 #sheet ul{columns:2;column-gap:16px}#sheet li{border-bottom:1px solid #c3c7d6;padding:2px 0;break-inside:avoid;display:grid;grid-template-columns:7em minmax(0,1fr)}
 #sheet .k3 ul{columns:3}#sheet .k3 li{grid-template-columns:6.4em minmax(0,1fr)}#sheet .p2{break-before:page}#sheet .p2 h2{margin-bottom:12px}#sheet .p2 h3{margin-top:18px}#sheet .p2 ul{columns:1}#sheet .p2 li{display:block;padding:6px 0}#sheet .p2 li b{display:block}
+.at{font-weight:600;font-size:.8em;display:inline-block}
+#sheet .at{font-size:13px}
 #sheet .top{min-height:72px;font-size:12.5px;line-height:1.3}#sheet .al{margin:8px 0;padding:6px 0;font-size:23px}#sheet .cal .g{padding-right:2px}
 #sheet .g:not(.wd){grid-auto-rows:minmax(127px,auto)}#sheet .wd{font-size:13px}#sheet .c{padding:5px}#sheet .c .h{font-size:13px;line-height:1.2;min-height:2.4em;letter-spacing:0}
 #sheet ul{column-gap:14px}#sheet li{grid-template-columns:6.8em minmax(0,1fr);font-size:12px;letter-spacing:-.2px}#sheet .gr{display:inline-block}

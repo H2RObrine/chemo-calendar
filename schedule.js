@@ -48,7 +48,7 @@ const name=d=>`${d.getMonth()+1}월 ${d.getDate()}일(${W[d.getDay()]})`;
 const clock=(t,minus=0)=>{const[h,m]=t.split(':').map(Number),x=(h*60+m-minus+1440)%1440,H=Math.floor(x/60),M=x%60;return `${H<12?'오전':'오후'} ${H%12||12}시${M?` ${M}분`:''}`};
 const blank=()=>({start:'',times:{},meds:[],dexa:'',gas:'',nd:'',nt:'',nn:'',nh:'',h0:'',h1:'',h2:'',h3:''});
 // 지어낸 예시: 여는 날을 첫 주사일로 삼는다
-const example=()=>({start:iso(today0()),times:{1:'14:00',8:'14:00',15:'13:30'},meds:[...MEDS],dexa:'2.5정',gas:'저녁 식후',nd:iso(at(iso(today0()),26)),nt:'15:00',nn:'채혈',nh:'1',h0:'08:00',h1:'17:00',h2:'09:00',h3:'12:00'});
+const example=()=>({start:iso(today0()),times:{1:'14:00',8:'14:00',15:'13:30'},meds:[...MEDS],dexa:'2.5정',gas:'저녁 식후',nd:iso(at(iso(today0()),26)),nt:'15:00',nn:'채혈',nh:'1',place:'본관 2층 주사실',h0:'08:00',h1:'17:00',h2:'09:00',h3:'12:00'});
 function clean(v){
   if(!v||typeof v!=='object'||!okD(v.start))return null;
   const b=blank();b.start=v.start;
@@ -57,7 +57,7 @@ function clean(v){
   for(const k of ASK)if(REG.ask[k].options.includes(v[k]))b[k]=v[k];
   if(/^([1-9]|1[0-2])$/.test(v.nh))b.nh=String(v.nh);
   for(const[a,z]of[['h0','h1'],['h2','h3']])if(okT(v[a])&&okT(v[z])&&v[a]<v[z]){b[a]=v[a];b[z]=v[z]}
-  if(okD(v.nd))b.nd=v.nd;if(okT(v.nt))b.nt=v.nt;if(typeof v.nn==='string')b.nn=v.nn.slice(0,40);
+  if(okD(v.nd))b.nd=v.nd;if(okT(v.nt))b.nt=v.nt;if(typeof v.nn==='string')b.nn=v.nn.slice(0,40);if(typeof v.place==='string')b.place=v.place.slice(0,40);
   return b;
 }
 // 문서와 링크를 만들기 전에 정해야 할 것
@@ -107,7 +107,7 @@ function page1(live,phone){
       ...Object.values(many).map(l=>`${red(both(l))} ${l[0].m}&nbsp;${l[0].amt}씩`)].map(x=>`<span class="gr">${x}</span>`).join('<span class="pl"> + </span>')};
   const isNow=n=>live&&iso(dateOf(n))===key, md2=n=>`${dateOf(n).getMonth()+1}/${dateOf(n).getDate()}`, wd=n=>W[dateOf(n).getDay()], cnt=n=>`${n}일${isNow(n)?' <b>오늘</b>':''}`;
   const li=(a,b)=>`<li><b>${a}</b><span>${b}</span></li>`, list=x=>`<ul>${x.join('')}</ul>`;
-  const shots=`<h3>날짜별 주사</h3>${list(VISIT.map(n=>li(name(dateOf(n)),REG.inj.filter(i=>i.days.includes(n)).map(i=>i.name).join(', '))))}
+  const shots=`<h3>날짜별 주사${S.place?` <span class="at">(방문장소: ${esc(S.place)})</span>`:''}</h3>${list(VISIT.map(n=>li(name(dateOf(n)),REG.inj.filter(i=>i.days.includes(n)).map(i=>i.name).join(', '))))}
 <h4>놓는 방법과 걸리는 시간</h4>${list(REG.inj.map(i=>li(i.name,i.how+(i.note?`, ${red(`<b>${i.note}</b>`)}`:''))))}`;
   const related=list(DAYS.filter(n=>got(n).length).map(n=>li(name(dateOf(n)),line(n)))), every=list(daily.map(m=>li(m.name,`${m.take[0].at} ${m.take[0].amt}`)));
   // 휴대폰: 매일 먹는 약, 할 일이 있는 날만 상자로, 이어서 방문일, 주사, 관계되는 약
