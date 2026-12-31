@@ -3,9 +3,29 @@
 항암요법 안내문과 진료후 안내문을 Claude에 올리면, 환자에게 줄 일정표를 만들어 주는 스킬과 도구입니다.
 GitHub를 처음 보는 의료진도 따라 할 수 있게 썼습니다. **그냥 쓰기만 할 때는 GitHub 계정이 없어도 됩니다.**
 
-| A4 1쪽: 환자용 | A4 2쪽: 의료진 검토 사항 | 휴대폰 화면 |
-|---|---|---|
-| <img src="examples/page1.png" width="280" alt="환자용 달력과 약 목록"> | <img src="examples/page2.png" width="280" alt="문서끼리 다른 값과 작성 근거"> | <img src="examples/phone.png" width="200" alt="휴대폰에서 보는 일정"> |
+## 바로 시작하기
+1. [스킬을 설치합니다](#4-설치하고-쓰기). 한 번만 하면 됩니다.
+2. Claude에서 **새 채팅**을 열고 **항암요법 안내문**과 **진료후 안내문**을 올립니다. 먼저 이름과 등록번호를 [가립니다](#3-쓰기-전에-개인정보와-병원-규정).
+3. 아래 문장을 복사해 붙여 넣고 보냅니다.
+   ```
+   chemo-calendar 스킬로 일정표와 휴대폰 링크를 만들어 줘
+   ```
+4. Claude가 묻는 말에 답하면 아래와 같은 결과가 나옵니다.
+
+## 이런 것이 나옵니다
+**A4 두 쪽 PDF**
+
+| 1쪽: 환자용 | 2쪽: 의료진 검토 사항 |
+|---|---|
+| <img src="examples/page1.png" width="400" alt="환자용 달력과 약 목록"> | <img src="examples/page2.png" width="400" alt="문서끼리 다른 값과 작성 근거"> |
+
+**휴대폰 화면** (실제로는 ①부터 ⑤까지 한 화면으로 이어지며, 아래로 내리며 봅니다)
+
+<table><tr valign="top">
+<td><b>① 매일 먹는 약과 날짜별 일정</b><br><img src="examples/phone-1-schedule.png" width="250" alt="매일 먹는 약 이름과 날짜마다 병원 시각과 먹는 약"></td>
+<td><b>② 병원 방문하는 날</b><br><img src="examples/phone-2-visits.png" width="250" alt="병원에 가는 날짜와 시각"><br><br><b>③ 날짜별 주사</b><br><img src="examples/phone-3-injections.png" width="250" alt="날짜마다 맞는 주사, 놓는 방법과 걸리는 시간"></td>
+<td><b>④ 주사 일정과 관계되는 약</b><br><img src="examples/phone-4-related.png" width="250" alt="날짜마다 언제 무슨 약을 먹는지"><br><br><b>⑤ 다음 검사와 진료 장소</b><br><img src="examples/phone-5-next.png" width="250" alt="채혈, X선, 진료 장소"></td>
+</tr></table>
 
 모두 지어낸 일정이니 따라 하지 마세요. 직접 열어 보기: [예시 PDF](examples/example.pdf), [예시 휴대폰 화면](https://h2robrine.github.io/chemo-calendar/maker/view.html#2.rZVRT9pQFMe_SnOeL0tvK8j67GcwSwwPne0ICQPSFoMxLIB1UdHEB5iYiWGRKVt8QIeKC_tCvaffYbkt0IISq_HxNvf8_v97z_-ebsEGKBIBvaR-LmR1UCyjqBOwMhZfwEpsdUWg2O8JMp6PBPzbYhd9dtgAAqalGhYoIInSckyUY2ISCGjqpgmKRAl81D_lDR0USiBvaLphgrK2BRkNFNBUQwUCOfUzl2D1Lp61WGcP97tAwMgXLf4ZO012-RPPR1i7Am7I25zA-qnTtwVsD3C76rkw8rn0xLYvv0ZJktB4qkzGght6NqR303NrvZCS2xi5zda8EhVxsCuw2gBPhhAiL3E2DdiaXgqxD6-xdsV-NdztCn49evY4NM7u7IUiM2cwM7l0IIT1a-e-yzq7-G3AC_Omh8PmQUjTufnn3HK1gm6sqJug0CnNCnfA3R-y9oj97gckKTJJ00vq_AXw62yHfEnv4thpRufJzwGpj5ttfgR4WjUDtNOv4H7XtfvRL1CaktT1zVA3jo_c6hX7ccr6jdd0w9QLIdjOHm_IxQtsBaR1NZR0fBixRgOPd15CShFIFzOa7r9X7-kG6RsHNEZTBFQLlDXAToXtVMHL6dObp3u3xjNhNWNmLFASYnmmyo_k7AuOVjmO4LhUInHynlApsNi08aEnYL3tfrfhUaUcUk1EKfJDNDUqkSUSJ0muSQmVCI2ThRwCeN_z1p05qJ8nHwqamsny5bNW_OC8tMoPSaSqFIENful-GjTVS83MxJ9MsiVFFHmQsuq6927_DJ1BRZBweCv4Uw_rXeAu5iCUAoF8Qc-BAmJSEcUvdPm1qPhb-Em-mR9JCvmRFTkCJEUgp5csUB7BZBr-bTzpiHqwkyE7a_G9ujlu22QcXNtuaxeCX3NCXIDwNk4ONflJtPfYXUX4gHaHh6foES9tdn7Aw-w8HOBlZZGlVhW3q85NZXrKcvk_.d759dca1)
 
@@ -54,9 +74,15 @@ GitHub를 처음 보는 의료진도 따라 할 수 있게 썼습니다. **그�
 ## 4. 설치하고 쓰기
 ### 필요한 것
 - Claude 계정. 스킬은 무료 요금제에서도 쓸 수 있습니다([Claude 도움말](https://support.claude.com/en/articles/12512180-use-skills-in-claude)).
-- 아래 두 설정. 메뉴 이름은 영어 화면 기준입니다. 한국어 화면의 이름은 확인하지 않았습니다.
-  1. **Settings → Capabilities**에서 **Code execution and file creation**을 켭니다. 새 화면에서는 이름이 **Create and edit files**입니다.
-  2. 같은 곳의 **Allow network egress**를 켭니다. 스킬이 이 저장소에서 도구를 받아 오는 데 필요합니다([Claude 도움말](https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude)).
+- 아래 설정. Claude의 **Settings → Capabilities**에서 확인합니다.
+
+  <img src="examples/settings.png" width="560" alt="Capabilities 설정 화면. Create and edit files와 Use the internet while making files가 켜져 있음">
+
+  1. **Create and edit files**: 켭니다. PDF와 휴대폰 화면 파일을 만드는 데 필요합니다.
+  2. **Use the internet while making files**: 켭니다. 스킬이 이 저장소에서 도구를 받아 오는 데 필요합니다.
+  3. **Allowed websites**: **Standard download sites only** 그대로 두면 됩니다. 이 상태에서 PDF와 휴대폰 화면이 만들어졌습니다.
+
+  2027년 1월 1일에 본 영어 화면입니다. 요금제나 앱에 따라 이름이 다를 수 있습니다. 예전 화면에서는 1번이 Code execution and file creation, 2번이 Allow network egress였습니다([Claude 도움말](https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude)).
 - 병원이나 단체가 계약한 Team, Enterprise 계정은 관리자가 이 설정을 정합니다. 안 보이면 관리자에게 부탁하세요.
 
 ### 설치 (한 번만)
@@ -67,8 +93,21 @@ GitHub를 처음 보는 의료진도 따라 할 수 있게 썼습니다. **그�
 5. 목록에 `chemo-calendar`가 보이고 스위치가 켜져 있으면 끝입니다.
 
 ### 쓰기
-1. 새 대화를 열고 **항암요법 안내문**과 **진료후 안내문**을 올립니다. PDF나 사진 모두 됩니다. 먹는 약 처방전이 있으면 함께 올립니다.
-2. 이렇게 씁니다: `이 안내문으로 항암 일정표를 만들어 줘. 첫 주사일은 3월 8일이야.`
+1. **새 채팅**을 열고 **항암요법 안내문**과 **진료후 안내문**을 올립니다. PDF나 사진 모두 됩니다. 먹는 약 처방전이 있으면 함께 올립니다.
+2. 스킬 이름 `chemo-calendar`를 넣어 부탁합니다. 아래에서 하나를 복사해 쓰세요.
+
+   일정표만 만들 때
+   ```
+   chemo-calendar 스킬로 일정표를 만들어 줘
+   ```
+   휴대폰 링크까지 만들 때
+   ```
+   chemo-calendar 스킬로 일정표와 휴대폰 링크를 만들어 줘
+   ```
+   진료후 안내문에 첫 주사일이 없을 때 (날짜는 바꿔 쓰세요)
+   ```
+   chemo-calendar 스킬로 일정표를 만들어 줘. 첫 주사일은 3월 8일이야
+   ```
 3. Claude가 묶음별로 묻습니다. 보기에서 고르거나 직접 적습니다. 다음은 거의 늘 묻습니다.
    - 예약 시각이 없는 날의 주사실 운영시간
    - 하루 두 번 이상 먹는 약의 먹는 때
@@ -163,7 +202,8 @@ GitHub 계정이 없어도 됩니다.
 ## 9. 자주 막히는 곳
 | 이런 일이 생기면 | 이렇게 하세요 |
 |---|---|
-| Claude가 도구를 받지 못한다고 한다 | 4번의 **Allow network egress**가 켜져 있는지 봅니다. 켠 뒤에는 새 대화에서 다시 합니다. |
+| Claude가 도구를 받지 못한다고 한다 | 4번의 **Use the internet while making files**가 켜져 있는지 봅니다. 켠 뒤에는 새 채팅에서 다시 합니다. |
+| 스킬을 쓰지 않고 다른 모양으로 만든다 | 스킬이 켜져 있는지 보고, 새 채팅에서 `chemo-calendar 스킬로`라고 이름을 넣어 다시 부탁합니다. |
 | ZIP이 올라가지 않는다 | ZIP을 열었을 때 `chemo-calendar` 폴더가 먼저 보이고 그 안에 `SKILL.md`가 있어야 합니다. |
 | "만들지 않았습니다"라고 한다 | 고장이 아닙니다. 값이 빠졌거나 서로 맞지 않아 멈춘 것입니다. 묻는 말에 답하면 이어집니다. |
 | "일정을 읽을 수 없습니다"가 보인다 | 링크가 중간에 잘렸거나, 짧은 링크를 올린 지 얼마 되지 않았습니다. 끝까지 복사했는지 보고 몇 분 뒤 다시 엽니다. |
@@ -182,5 +222,5 @@ GitHub 계정이 없어도 됩니다.
 **라이선스**: [MIT](LICENSE). 라이선스 글만 함께 두면 자유롭게 쓰고 고치고 나누어도 됩니다. 보증은 없습니다. 단, `maker/fonts/`의 IBM Plex Sans KR은 MIT가 아니라 [SIL Open Font License 1.1](maker/fonts/LICENSE.txt)을 따릅니다. 병원 안내문의 저작권은 각 병원에 있고 이 라이선스에 들어가지 않습니다.
 
 **확인한 것과 확인하지 않은 것** (2026년 12월 31일)
-- 메뉴 이름은 위에 이어 둔 Claude와 GitHub의 공식 영어 문서에서 확인했습니다. 화면은 바뀔 수 있습니다.
+- Capabilities 설정은 실제 화면에서, 나머지 메뉴 이름은 위에 이어 둔 Claude와 GitHub의 공식 영어 문서에서 확인했습니다. 화면은 바뀔 수 있습니다.
 - 다른 계정으로 포크부터 짧은 링크까지 처음부터 끝까지 해 보지는 않았습니다. 막히는 곳이 있으면 저장소의 **Issues**에 적어 주세요. 환자 정보나 실제 일정은 적지 마세요.
