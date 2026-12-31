@@ -35,7 +35,7 @@ GitHub를 처음 보는 의료진도 따라 할 수 있게 썼습니다. **그�
 <td><b>④ 주사 일정과 관계되는 약</b><br><img src="examples/phone-4-related.png" width="250" alt="날짜마다 언제 무슨 약을 먹는지"><br><br><b>⑤ 다음 검사와 진료 장소</b><br><img src="examples/phone-5-next.png" width="250" alt="채혈, X선, 진료 장소"></td>
 </tr></table>
 
-모두 지어낸 일정이니 따라 하지 마세요. 직접 열어 보기: [예시 A4 PDF 일정표](examples/example.pdf), [예시 모바일 웹 일정표](https://h2robrine.github.io/chemo-calendar/maker/view.html#2.rZXRThpBFIZfZXOuh2ZnEaRz7TOYJoaLqTslJBTI7mowhgYQG5WaeAEVUzE0UksbL9CiYkNfiDn7Ds3uArugxNV4Obtzvv-fOf_MbMMmMI2AKPCP-YwAZhkbgoCVtpwBrERWVxSKva4SxfOhgn-b8qInD-tAwLS4YQEDTdWWI2o0oiaAgM63TGAaJfBefMgZAhglkDN0YZjA1rYhrQMDnRscCGT5R0dC1jp41pTtfTzoAAEjt2E5n7HdkD9_4PkQK5fgGHInx7F2OupVFWz1cafsujBy2dTEtie_RkmC0FiySMaCmyIT0Lvu2pVuQMmuD-1Gc16JqtjfU2SljycDCJCXHDb12booBNiHV1i5lL_q9k4JPx89uRwak7fVhSIzazDT2ZQvhLWr0V1Htvfwa98pzJkuDhtfApqj63-jG0ctL4wVvgWMTmlWsAP2wUC2hvJ3zydpoUm6KPD5DXC2sxXwpb2JYbsRnhd9Ckg93GzzQ8BT3PTRo14JDzp2tRd-A7Upia9vBbpxfGSXL-X3U9mrv6QbpsgHYLv7TkMunmHLJ63zQNLxfijrdTzefQ4pSSC1kdaFd17do-unbxzQCE0S4BawNcB2Se6Wwc3p45Onc7fHd8Jq2kxbwOJqcabKi-TsCQ5XOY7guFQjMfKWUM232KjifVfBWsv-VoUHldGAajxMkReiqVGNLJEYSTialFCN0BhZyCGAd1133J6DennyoKDzdMYZPmnFC85zq7yQhKpKEth0Nt1Lg87d1Mzc-JObbImpqhOkDF93z-2fwahfUjQc3CjerYe1Djgu5iCUAoFcXmSBgZpgqvqJLr8UFXsNP4lX86NpAT9RFg0BSRLIioIF7AEsSoPPxqOOqAs7GcizJvgPcFwlYAlz3MLJ1XBVtZt7ixDuz8miJo9Ea1_elt5htb2oqlnGnfLoujRdS7H4Hw.924fa768)
+모두 지어낸 일정이니 따라 하지 마세요. 직접 열어 보기: [예시 A4 PDF 일정표](examples/example.pdf), [예시 모바일 웹 일정표](https://h2robrine.github.io/chemo-calendar/maker/view.html#2.rZVhT9pAGMe_SvO8PpZeEcb62s9glhhe3OyNkCCQthqMIQHERWUmvoCJmRgWmWOLL6pDxYV9od7T77C0BVpQYtn28tp7fv__3fO_u13YBlUhwEtss5jjoJr6FidgZk13AKuxtVWJotWX4ng5kvBXW1xZ4rgJBAyT6SaooMjK65gcj8kpIKCxHQNUhRJ4x98XdA4qJVDQNa4boK7vQlYDFTSmMyCQZ5uuhGj08KItuod41AMCemHLdD9jtyW-fcXLEdauwTXkTU5i49y26hJ2BrhX9VzohXxmYtuXX6ckRWgiXSZjwW2eC-nd9p1aP6TkNEdOqz2vRGUcHEiiNsCzIYTIKy6bBmyNl0Ls4xusXYvvTWevgh9OXlwOTYj7-kKRmTUY2XwmEMLGjf3QE90D_DRwCwuGh8PWx5CmffvbvnPVilxfZTug0inNDHfAORqKzkj8sAKSEpmk8RKb3wB3OzshX8qrBHZb0Xnxl4DUx802PwI8w4wAbVsVPOo5dSv6BipTEtvYCXXj9MSpXosv58Jq_k03DF4MwfYP3YZcLWErIG2wUNLxcSSaTTzdX4aUJpDZymrcP6_e0Q3SNw5ojKYJMBPUdcBuRexXwcvp85Onc3fHd8Ja1siaoCbl8kyVH8nZExytchzBcalCEuQNoUpgsVXHx76EjY7zuQ5PKuMh1WSUIj9EU6MKWSEJknI1KaEKoQmykEMAH_reuDsH9fPkQ0Fj2Zw7fNGKH5xlq_yQRKpKE9h2N91Pg8a81Mzc-JObbEWVZTdIObbhndufQ3tQkRQc3kn-rYeNHrgu5iCUAoFCkecnx3h5QuJ_2Ej9qw1FCdmIq_EINtIE8rxkgvoEFqfhR-LZNVEPdjYUF20IntukTMDkxrhhk4vgpu60DxYhvJ-TRU2ehM6huK-8xXp3UVW7intV-7YyXUu5_Ac.d277e18c)
 
 ## 차례
 1. [왜 만들었나](#1-왜-만들었나)
@@ -62,7 +62,7 @@ GitHub를 처음 보는 의료진도 따라 할 수 있게 썼습니다. **그�
 
 | 묶음 | 환자의 질문 | 이렇게 나눈 이유 |
 |---|---|---|
-| **병원 방문** | 언제, 어디로 가나요? | 놓치면 치료가 미뤄지므로 달력에서 빨간 글씨로 보입니다. 예약 시각이 없는 날은 주사실 운영시간을 적습니다. |
+| **병원 방문** | 언제, 어디로 가나요? | 놓치면 치료가 미뤄지므로 달력에서 빨간 글씨로 보입니다. 예약 시각이 없는 날은 "운영시간 이내"로 적고, 시간을 알려 주면 함께 적습니다. 모르면 "시간 확인 요망"으로 적습니다. |
 | **날짜별 주사** | 가면 무엇을 맞나요? | 주사는 병원에서만 맞습니다. 환자가 스스로 할 일이 없어 용량은 빼고, 약 이름과 놓는 방법, 걸리는 시간만 적습니다. |
 | **주사 일정과 관계되는 약** | 오늘만 먹는 약이 있나요? | 주사 전날, 당일, 다음 날처럼 날마다 달라 가장 헷갈립니다. 약별이 아니라 **날짜별**로 적습니다. 같은 약의 양이 처음과 달라지는 날은 그 양이 **굵은 빨강**으로 나옵니다. |
 | **매일 먹는 약** (주사 일정과 관계없는 약) | 날마다 먹는 약은요? | 날짜마다 되풀이해 적으면 달력이 복잡해져, 맨 위에 한 번만 적습니다. |
@@ -121,7 +121,7 @@ GitHub를 처음 보는 의료진도 따라 할 수 있게 썼습니다. **그�
    - "1차"만 쓰면 1차 치료(first-line)로도 읽힐 수 있어 "첫 번째 사이클"이라고 함께 적습니다. 두 번째면 "두 번째 사이클(2차)"입니다.
    - 진료후 안내문에 첫 주사일이 있으면 빼도 됩니다. 적어 두면 안내문의 예약과 맞는지 한 번 더 확인합니다. 둘이 다르면 만들기 전에 묻습니다.
 3. Claude가 묶음별로 묻습니다. 보기에서 고르거나 직접 적습니다. 다음은 해당하면 꼭 묻습니다.
-   - 예약 시각이 없는 날의 주사실 운영시간
+   - 예약 시각이 없는 날에 언제 가면 되는지. "운영시간 이내 아무 때나"를 고르면 시간을 적지 않아도 됩니다
    - 하루 두 번 이상 먹는 약의 먹는 때
    - 매일 먹는 약을 시작하는 날
    - 이름의 함량만 다른 약이나 하루 횟수만 바뀌는 약이 있으면, 같은 약인지와 어떻게 적을지

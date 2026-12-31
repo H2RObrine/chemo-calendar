@@ -57,7 +57,7 @@ function check(p){
     if(o.route===ORAL){if(o.days||o.dates)bad.push(`${w}: 먹는 날은 처방이 아니라 안내(guides)에 적습니다`)}else if(o.days==='daily')bad.push(`${w}: 주사는 날짜를 하나씩 적습니다`);else nums(daysOf(p,o),w);
   }
   if(!(p.orders||[]).length)bad.push('처방이 없습니다');
-  for(const v of p.visits||[]){const w=`방문 ${v.date}`;keys(v,'visit',w);src(v,w);if(!okD(v.date)){bad.push(`${w}: 날짜가 아닙니다`);continue}if(v.time&&!okT(v.time))bad.push(`${w}: 시각은 HH:MM으로 적습니다`);if(v.open&&!/^\d\d:\d\d~\d\d:\d\d$/.test(v.open))bad.push(`${w}: 운영시간은 HH:MM~HH:MM으로 적습니다`);const n=dayOf(p,v.date);if(V[n])bad.push(`${w}: 두 번 있습니다`);if(!dayList(p).includes(n))bad.push(`${w}: 일정 기간 밖입니다`);V[n]=v}
+  for(const v of p.visits||[]){const w=`방문 ${v.date}`;keys(v,'visit',w);src(v,w);if(!okD(v.date)){bad.push(`${w}: 날짜가 아닙니다`);continue}if(v.time&&!okT(v.time))bad.push(`${w}: 시각은 HH:MM으로 적습니다`);if('open'in v&&v.open!==true&&!/^\d\d:\d\d~\d\d:\d\d$/.test(v.open))bad.push(`${w}: open은 운영시간(HH:MM~HH:MM)이나 true(시간을 적지 않고 "운영시간 이내")로 적습니다`);if(v.unknown&&(v.open||v.time))bad.push(`${w}: 시각이나 open이 있는데 unknown이 켜져 있습니다. 받은 답 하나만 적습니다`);const n=dayOf(p,v.date);if(V[n])bad.push(`${w}: 두 번 있습니다`);if(!dayList(p).includes(n))bad.push(`${w}: 일정 기간 밖입니다`);V[n]=v}
   const shots=new Set((p.orders||[]).filter(o=>o.route!==ORAL).flatMap(o=>daysOf(p,o)));
   for(const n of shots)if(!V[n])bad.push(`${name(dateOf(p,n))}: 주사가 있는데 병원 예약이 없습니다`);
   for(const n of Object.keys(V))if(!shots.has(+n)&&!V[n].what)bad.push(`${name(dateOf(p,+n))}: 병원 예약이 있는데 주사가 없습니다. 주사가 아니면 무엇을 하는지 what에 적습니다`);
@@ -73,7 +73,8 @@ function check(p){
   if(p.next){keys(p.next,'next','다음 진료');src(p.next,'다음 진료');if(!okD(p.next.date))bad.push('다음 진료: 날짜가 아닙니다');if(p.next.time&&!okT(p.next.time))bad.push('다음 진료: 시각은 HH:MM으로 적습니다');for(const t of p.next.tests||[]){keys(t,'test',`검사 ${t.name}`);src(t,`검사 ${t.name}`);}if(p.next.before&&okT(p.next.time||'')&&mins(p.next.time)<p.next.before)bad.push('다음 진료: 오실 시각이 전날로 넘어갑니다')}
   // 문서에 흔히 없는 값: 비워 둔 채 지나가지 않게 멈춘다. 사용자가 모른다고 답했을 때만 unknown을 켠다
   const ask=t=>`${t} 사용자에게 묻고 답을 기다립니다. 모른다고 하면 unknown을 true로 적습니다`;
-  for(const v of p.visits||[])if(!v.time&&!v.open&&!v.unknown)bad.push(ask(`방문 ${v.date}: 예약 시각이 없습니다. 운영시간(open)을`));
+  for(const v of p.visits||[])if(!v.time&&!v.open&&!v.unknown)bad.push(`방문 ${v.date}: 예약 시각이 없습니다. 사용자에게 묻고 답을 기다립니다. "운영시간 이내 아무 때나"이면 open을 true로, 시간을 적어 주면 open에 그 시간을, 모른다고 하면 unknown을 true로 적습니다`);
+  if((p.visits||[]).some(v=>v.open===true)&&![...(p.review?.open||[]),...(p.review?.basis||[])].some(r=>/운영시간.*적지 않/.test(r.join(' '))))bad.push('운영시간을 적지 않고 "운영시간 이내"로만 나오는 날이 있습니다. 2쪽(review.basis)에 "운영시간은 적지 않았음"을 남깁니다');
   if(p.next?.tests?.length){
     if(p.next.tests.some(t=>'before'in t||'due'in t))bad.push('다음 진료: 오실 시각은 검사마다 적지 않고 next.before에 하나만 적습니다(진료 몇 분 전). 사용자에게 "진료 얼마 전에 오시게 할까요?"라고 묻습니다');
     else if(!p.next.before&&!p.next.unknown)bad.push(ask('다음 진료: 검사가 있습니다. 진료 몇 분 전에 오시게 할지(next.before)를'));
@@ -124,7 +125,12 @@ function page1(p,live,phone){
   const amt=(o,g)=>(g?hot.has(g):p.guides.some(x=>x.order===o.id&&hot.has(x)))||(o.strong&&kinds(o)===1)?red(`<b>${esc(o.dose)}</b>`):esc(o.dose);
   // 그날 먹는 약: 처방 순서대로 [{o, at:[먹는 때]}]
   const got=n=>p.orders.filter(o=>o.route===ORAL&&!isDaily(p,o)).flatMap(o=>p.guides.filter(g=>g.order===o.id&&daysOf(p,g).includes(n)).map(g=>({o,g,at:g.at})));
-  const visit=n=>V[n].time?clock(V[n].time):V[n].open?esc(V[n].open).replace('~','<wbr>~'):'시간 확인';
+  // 병원 시각: 예약 시각, "운영시간 이내"(적어 준 시간이 있으면 함께), "시간 확인 요망" 가운데 하나. 달력 칸은 줄을 나누고(visit), 목록은 한 줄로 적는다(visitLine)
+  const ASK='시간 확인 요망', IN='운영시간 이내', hours=n=>typeof V[n].open==='string'?esc(V[n].open):'', nb=x=>`<span class="nb">${x}</span>`;
+  const visit=n=>V[n].time?clock(V[n].time):V[n].open?nb(IN)+(hours(n)?`<br>${nb(hours(n))}`:''):nb(ASK);
+  const visitLine=n=>V[n].time?clock(V[n].time):V[n].open?IN+(hours(n)?` ${nb(`(${hours(n)})`)}`:''):ASK;
+  // 운영시간까지 세 줄이 되는 주는 그 주의 칸을 모두 세 줄로 맞춰 약 이름의 높이를 같게 한다
+  const week=n=>Math.floor((DAYS.indexOf(n)+(p.before&&p.before<7?7-p.before:0))/7), tall=new Set(VISIT.filter(n=>!V[n].time&&hours(n)).map(week));
   const when=(a,n)=>typeof a==='string'?esc(a):V[n]?.time?clock(V[n].time,a.beforeVisit):`예약 ${span(a.beforeVisit)} 전`;
   const cell=n=>got(n).map(({o,g,at})=>`${esc(o.name)} ${amt(o,g)}${at.length>1?`씩 ${at.length}회`:''}`).join('<br>');
   const both=l=>l.every(x=>/^\S+ 식후$/.test(x))?l.map(x=>x.slice(0,-3)).join(', ')+' 식후':l.join(', ');
@@ -156,15 +162,15 @@ function page1(p,live,phone){
 ${daily.length?`<h3><span class="bl">매일 먹는 약</span> ${from}</h3><ul class="dly">${Object.entries(by).map(([k,l])=>li(l.map(o=>esc(o.name)).join(', '),k.split('|')[0]+(l.length>1||l[0].perDay>1?'씩':''))).join('')}</ul>`:''}
 <h3>일정</h3>
 ${busy.map(n=>`<div class="dr${isNow(n)?' now':''}"${isNow(n)?' aria-current="date"':''}><div><strong>${sd(n)}</strong><small>${wd(n)}요일</small><small>${cnt(n)}</small></div><div class="h r">${V[n]?`병원<br>${visit(n)}`:''}</div><div>${cell(n)}</div></div>`).join('')}
-<h3>병원 방문하는 날</h3>${list([...VISIT.map(n=>li(name(D(n)),`${red(`<b>${visit(n)}</b>`)} ${V[n].what?esc(V[n].what)+where(n):'주사'}`)),p.next?li(name(at(p.next.date)),`${red(`<b>${p.next.time?clock(p.next.time):'시간 확인'}</b>`)} 다음 진료${p.next.tests?.length?`<br>${tests()}`:''}`):''])}
+<h3>병원 방문하는 날</h3>${list([...VISIT.map(n=>li(name(D(n)),`${red(`<b>${visitLine(n)}</b>`)} ${V[n].what?esc(V[n].what)+where(n):'주사'}`)),p.next?li(name(at(p.next.date)),`${red(`<b>${p.next.time?clock(p.next.time):ASK}</b>`)} 다음 진료${p.next.tests?.length?`<br>${tests()}`:''}`):''])}
 ${shots}
 ${rel.length?`<h3 class="r">주사 일정과 관계되는 약</h3>${related}`:''}
 ${places}`;
   }
-  return `<div><div class="top"><div><h2>${title}</h2><p class="per">${per}${p.example?" · <b>지어낸 예시</b>":""}</p></div>${p.next?`<div class="nx"><b>다음 진료일<br>${name(at(p.next.date))} ${p.next.time?red(clock(p.next.time)):''}${p.next.tests?.length?`<br>${tests()}`:''}</b></div>`:''}</div>
+  return `<div><div class="top"><div><h2>${title}</h2><p class="per">${per}${p.example?" · <b>지어낸 예시</b>":""}</p></div>${p.next?`<div class="nx"><b>다음 진료일<br>${name(at(p.next.date))} ${red(p.next.time?clock(p.next.time):ASK)}${p.next.tests?.length?`<br>${tests()}`:''}</b></div>`:''}</div>
 ${daily.length?`<div class="al"><span class="bl">매일 먹는 약:</span> ${daily.map(o=>esc(o.name)).join(', ')} ${from}</div>`:''}
 <div class="cal"><div class="g wd">${DAYS.filter(n=>n>0).slice(0,7).map(n=>`<span>${wd(n)}</span>`).join('')}</div>
-<div class="g">${p.before&&p.before<7?`<span style="grid-column:span ${7-p.before}"></span>`:''}${DAYS.map(n=>`<div class="c${isNow(n)?' now':''}"><strong>${sd(n)}</strong><small>${cnt(n)}</small><span class="h r">${V[n]?`병원<br>${visit(n)}`:''}</span>${cell(n)}</div>`).join('')}</div></div>
+<div class="g">${p.before&&p.before<7?`<span style="grid-column:span ${7-p.before}"></span>`:''}${DAYS.map(n=>`<div class="c${isNow(n)?' now':''}"><strong>${sd(n)}</strong><small>${cnt(n)}</small><span class="h r${tall.has(week(n))?' h3':''}">${V[n]?`병원<br>${visit(n)}`:''}</span>${cell(n)}</div>`).join('')}</div></div>
 <div class="k3">${shots}</div>
 <h3>먹는 약</h3>${rel.length?`<h4 class="r">주사 일정과 관계되는 약</h4>${related}`:''}
 ${daily.length?`<div class="k3"><h4 class="bl">주사 일정과 관계없는 약</h4>${list(daily.map(o=>li(esc(o.name),`${dailyAt(o)} ${amt(o)}${o.perDay>1?'씩':''}`)))}</div>`:''}
