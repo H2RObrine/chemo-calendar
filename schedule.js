@@ -48,7 +48,7 @@ const name=d=>`${d.getMonth()+1}월 ${d.getDate()}일(${W[d.getDay()]})`;
 const clock=(t,minus=0)=>{const[h,m]=t.split(':').map(Number),x=(h*60+m-minus+1440)%1440,H=Math.floor(x/60),M=x%60;return `${H<12?'오전':'오후'} ${H%12||12}시${M?` ${M}분`:''}`};
 const blank=()=>({start:'',times:{},meds:[],dexa:'',gas:'',nd:'',nt:'',nn:'',nh:'',h0:'',h1:'',h2:'',h3:''});
 // 지어낸 예시: 여는 날을 첫 주사일로 삼는다
-const example=()=>({start:iso(today0()),times:{1:'14:00',8:'14:00',15:'13:30'},meds:[...MEDS],dexa:'2.5정',gas:'저녁 식후',nd:iso(at(iso(today0()),26)),nt:'15:00',nn:'채혈',nh:'1',place:'본관 2층 주사실',h0:'08:00',h1:'17:00',h2:'09:00',h3:'12:00'});
+const example=()=>({start:iso(today0()),times:{1:'14:00',8:'14:00',15:'13:30'},meds:[...MEDS],dexa:'2.5정',gas:'저녁 식후',nd:iso(at(iso(today0()),26)),nt:'15:00',nn:'채혈',nh:'1',place:'본관 2층 주사실',go:[['채혈','본관 1층 채혈실'],['진료','본관 1층 외래']],h0:'08:00',h1:'17:00',h2:'09:00',h3:'12:00'});
 function clean(v){
   if(!v||typeof v!=='object'||!okD(v.start))return null;
   const b=blank();b.start=v.start;
@@ -57,7 +57,7 @@ function clean(v){
   for(const k of ASK)if(REG.ask[k].options.includes(v[k]))b[k]=v[k];
   if(/^([1-9]|1[0-2])$/.test(v.nh))b.nh=String(v.nh);
   for(const[a,z]of[['h0','h1'],['h2','h3']])if(okT(v[a])&&okT(v[z])&&v[a]<v[z]){b[a]=v[a];b[z]=v[z]}
-  if(okD(v.nd))b.nd=v.nd;if(okT(v.nt))b.nt=v.nt;if(typeof v.nn==='string')b.nn=v.nn.slice(0,40);if(typeof v.place==='string')b.place=v.place.slice(0,40);
+  if(okD(v.nd))b.nd=v.nd;if(okT(v.nt))b.nt=v.nt;if(typeof v.nn==='string')b.nn=v.nn.slice(0,40);if(typeof v.place==='string')b.place=v.place.slice(0,40);if(Array.isArray(v.go))b.go=v.go;
   return b;
 }
 // 문서와 링크를 만들기 전에 정해야 할 것
@@ -110,6 +110,7 @@ function page1(live,phone){
   const shots=`<h3>날짜별 주사${S.place?` <span class="at">(방문장소: ${esc(S.place)})</span>`:''}</h3>${list(VISIT.map(n=>li(name(dateOf(n)),REG.inj.filter(i=>i.days.includes(n)).map(i=>i.name).join(', '))))}
 <h4>놓는 방법과 걸리는 시간</h4>${list(REG.inj.map(i=>li(i.name,i.how+(i.note?`, ${red(`<b>${i.note}</b>`)}`:''))))}`;
   const related=list(DAYS.filter(n=>got(n).length).map(n=>li(name(dateOf(n)),line(n)))), every=list(daily.map(m=>li(m.name,`${m.take[0].at} ${m.take[0].amt}`)));
+  const places=v.nd&&v.go?`<div class="k3"><h3>${name(at(v.nd))} 검사와 진료 장소</h3>${list(v.go.map(x=>li(esc(x[0]),esc(x[1]))))}</div>`:'';
   // 휴대폰: 매일 먹는 약, 할 일이 있는 날만 상자로, 이어서 방문일, 주사, 관계되는 약
   if(phone)return `<h2>D-VD 1차 3주 캘린더</h2><p class="per">${name(dateOf(-1))} ~ ${name(dateOf(21))}</p>
 ${daily.length?`<h3><span class="bl">매일 먹는 약</span> (${md(dateOf(1))}부터 매일)</h3>${list(Object.entries(daily.reduce((o,m)=>{(o[m.take[0].at+'|'+m.take[0].amt]??=[]).push(m);return o},{})).map(([k,l])=>{const[a,q]=k.split('|');return li(l.map(m=>m.name).join(', '),`${a} ${q}${l.length>1?'씩':''}`)})).replace('<ul>','<ul class="dly">')}`:''}
@@ -117,14 +118,16 @@ ${daily.length?`<h3><span class="bl">매일 먹는 약</span> (${md(dateOf(1))}�
 ${DAYS.filter(n=>VISIT.includes(n)||got(n).length).map(n=>`<div class="dr${isNow(n)?' now':''}"${isNow(n)?' aria-current="date"':''}><div><strong>${md2(n)}</strong><small>${wd(n)}요일</small><small>${cnt(n)}</small></div><div class="h r">${VISIT.includes(n)?`병원<br>${visit(n)}`:''}</div><div>${cell(n)}</div></div>`).join('')}
 <h3>병원 방문하는 날</h3>${list([...VISIT.map(n=>li(name(dateOf(n)),`${red(`<b>${visit(n)}</b>`)} 주사`)),v.nd?li(name(at(v.nd)),`${red(`<b>${v.nt?clock(v.nt):'시간 확인'}</b>`)} 다음 진료${v.nn?`<br>${tests().replace('class="w"','class="r"')}`:''}`):''])}
 ${shots}
-${rel.length?`<h3 class="r">주사 일정과 관계되는 약</h3>${related}`:''}`;
+${rel.length?`<h3 class="r">주사 일정과 관계되는 약</h3>${related}`:''}
+${places}`;
   return `<div><div class="top"><div><h2>D-VD 1차 3주 캘린더</h2><p class="per">${name(dateOf(-1))} ~ ${name(dateOf(21))}</p></div>${v.nd?`<div class="nx"><b>다음 진료일<br>${name(at(v.nd))} ${v.nt?red(clock(v.nt)):''}${v.nn?`<br>${tests().replace('class="w"','class="r"')}`:''}</b></div>`:''}</div>
 ${daily.length?`<div class="al"><span class="bl">매일 먹는 약:</span> ${daily.map(m=>m.name).join(', ')} (${md(dateOf(1))}부터 매일)</div>`:''}
 <div class="cal"><div class="g wd">${DAYS.slice(1,8).map(n=>`<span>${W[dateOf(n).getDay()]}</span>`).join('')}</div>
 <div class="g"><span style="grid-column:span 6"></span>${DAYS.map(n=>`<div class="c${isNow(n)?' now':''}"><strong>${dateOf(n).getMonth()+1}/${dateOf(n).getDate()}</strong><small>${cnt(n)}</small><span class="h r">${VISIT.includes(n)?`병원<br>${visit(n)}`:''}</span>${cell(n)}</div>`).join('')}</div></div>
 <div class="k3">${shots}</div>
 <h3>먹는 약</h3>${rel.length?`<h4 class="r">주사 일정과 관계되는 약</h4>${related}`:''}
-${daily.length?`<div class="k3"><h4 class="bl">주사 일정과 관계없는 약</h4>${every}</div>`:''}</div>`;
+${daily.length?`<div class="k3"><h4 class="bl">주사 일정과 관계없는 약</h4>${every}</div>`:''}
+${places}</div>`;
 }
 // 인쇄물: 1쪽과 2쪽 의료진 검토 사항
 function sheet(){

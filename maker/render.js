@@ -20,7 +20,7 @@ const daysOf=(p,o)=>o.days==='daily'?dayList(p).filter(n=>n>0):o.dates?o.dates.m
 const isDaily=(p,o)=>o.route===ORAL&&p.guides.some(g=>g.order===o.id&&g.days==='daily');
 
 // ---------- 검사: 빠지거나 어긋난 값을 찾는다. 값을 채우거나 고치지 않는다
-const KEYS={plan:['v','example','title','start','days','before','orders','guides','visits','next','undecided','review'],order:['id','name','dose','perDay','supplyDays','total','sig','route','time','days','dates','strong','src'],guide:['order','days','dates','at','src'],visit:['date','time','open','place','what','src'],next:['date','time','tests','src'],test:['name','before','src'],undecided:['what','options'],review:['open','basis']};
+const KEYS={plan:['v','example','title','start','days','before','orders','guides','visits','next','undecided','review'],order:['id','name','dose','perDay','supplyDays','total','sig','route','time','days','dates','strong','src'],guide:['order','days','dates','at','src'],visit:['date','time','open','place','what','src'],next:['date','time','place','tests','src'],test:['name','before','place','src'],undecided:['what','options'],review:['open','basis']};
 function check(p){
   const bad=[], keys=(o,k,w)=>{for(const x of Object.keys(o||{}))if(!KEYS[k].includes(x))bad.push(`${w}: 형식에 없는 항목 "${x}"`)};
   const src=(o,w)=>{if(typeof o.src!=='string'||!o.src.trim())bad.push(`${w}: 출처(문서와 쪽)가 없습니다`)};
@@ -101,6 +101,9 @@ function page1(p,live,phone){
   const etc=VISIT.filter(n=>V[n].what);
   const shots=(inj.length?`<h3>날짜별 주사${one?` <span class="at">(방문장소: ${esc(one)})</span>`:''}</h3>${list(INJ.map(n=>li(name(D(n)),[...new Set(inj.filter(o=>daysOf(p,o).includes(n)).map(o=>esc(o.name)))].join(', ')+(one?'':where(n)))))}
 <h4>놓는 방법과 걸리는 시간</h4>${list(ways.map(o=>li(esc(o.name),esc(o.route)+(o.time?`, ${o.strong?red(`<b>${esc(o.time)}</b>`):esc(o.time)}`:''))))}`:'')+(!phone&&etc.length?`<h4>그 밖의 병원 방문</h4>${list(etc.map(n=>li(name(D(n)),esc(V[n].what)+where(n))))}`:'');
+  // 다음 진료일에 갈 곳: 인쇄물 1쪽과 휴대폰 화면의 맨 아래. 장소가 하나도 없으면 나오지 않는다
+  const go=p.next?[...(p.next.tests||[]),{name:'진료',place:p.next.place}].filter(x=>x.place):[];
+  const places=go.length?`<div class="k3"><h3>${name(at(p.next.date))} 검사와 진료 장소</h3>${list(go.map(x=>li(esc(x.name),esc(x.place))))}</div>`:'';
   const busy=DAYS.filter(n=>V[n]||got(n).length), rel=DAYS.filter(n=>got(n).length), related=list(rel.map(n=>li(name(D(n)),line(n))));
   const title=esc(p.title), per=`${name(D(DAYS[0]))} ~ ${name(D(p.days))}`, from=`(${md(D(1))}부터 매일)`;
   if(phone){
@@ -111,7 +114,8 @@ ${daily.length?`<h3><span class="bl">매일 먹는 약</span> ${from}</h3><ul cl
 ${busy.map(n=>`<div class="dr${isNow(n)?' now':''}"${isNow(n)?' aria-current="date"':''}><div><strong>${sd(n)}</strong><small>${wd(n)}요일</small><small>${cnt(n)}</small></div><div class="h r">${V[n]?`병원<br>${visit(n)}`:''}</div><div>${cell(n)}</div></div>`).join('')}
 <h3>병원 방문하는 날</h3>${list([...VISIT.map(n=>li(name(D(n)),`${red(`<b>${visit(n)}</b>`)} ${V[n].what?esc(V[n].what)+where(n):'주사'}`)),p.next?li(name(at(p.next.date)),`${red(`<b>${p.next.time?clock(p.next.time):'시간 확인'}</b>`)} 다음 진료${p.next.tests?.length?`<br>${tests()}`:''}`):''])}
 ${shots}
-${rel.length?`<h3 class="r">주사 일정과 관계되는 약</h3>${related}`:''}`;
+${rel.length?`<h3 class="r">주사 일정과 관계되는 약</h3>${related}`:''}
+${places}`;
   }
   return `<div><div class="top"><div><h2>${title}</h2><p class="per">${per}${p.example?" · <b>지어낸 예시</b>":""}</p></div>${p.next?`<div class="nx"><b>다음 진료일<br>${name(at(p.next.date))} ${p.next.time?red(clock(p.next.time)):''}${p.next.tests?.length?`<br>${tests()}`:''}</b></div>`:''}</div>
 ${daily.length?`<div class="al"><span class="bl">매일 먹는 약:</span> ${daily.map(o=>esc(o.name)).join(', ')} ${from}</div>`:''}
@@ -119,7 +123,8 @@ ${daily.length?`<div class="al"><span class="bl">매일 먹는 약:</span> ${dai
 <div class="g">${p.before&&p.before<7?`<span style="grid-column:span ${7-p.before}"></span>`:''}${DAYS.map(n=>`<div class="c${isNow(n)?' now':''}"><strong>${sd(n)}</strong><small>${cnt(n)}</small><span class="h r">${V[n]?`병원<br>${visit(n)}`:''}</span>${cell(n)}</div>`).join('')}</div></div>
 <div class="k3">${shots}</div>
 <h3>먹는 약</h3>${rel.length?`<h4 class="r">주사 일정과 관계되는 약</h4>${related}`:''}
-${daily.length?`<div class="k3"><h4 class="bl">주사 일정과 관계없는 약</h4>${list(daily.map(o=>li(esc(o.name),`${dailyAt(o)} ${amt(o)}${o.perDay>1?'씩':''}`)))}</div>`:''}</div>`;
+${daily.length?`<div class="k3"><h4 class="bl">주사 일정과 관계없는 약</h4>${list(daily.map(o=>li(esc(o.name),`${dailyAt(o)} ${amt(o)}${o.perDay>1?'씩':''}`)))}</div>`:''}
+${places}</div>`;
 }
 // 2쪽: 의료진 검토 사항. 글은 문서를 읽은 쪽이 plan.review에 적는다
 const page2=p=>`<div class="p2"><h2>의료진 검토 사항</h2>
