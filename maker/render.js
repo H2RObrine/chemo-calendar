@@ -20,7 +20,7 @@ const daysOf=(p,o)=>o.days==='daily'?dayList(p).filter(n=>n>0):o.dates?o.dates.m
 const isDaily=(p,o)=>o.route===ORAL&&p.guides.some(g=>g.order===o.id&&g.days==='daily');
 
 // ---------- 검사: 빠지거나 어긋난 값을 찾는다. 값을 채우거나 고치지 않는다
-const KEYS={plan:['v','example','title','start','days','before','orders','guides','visits','next','undecided','confirm','review'],order:['id','name','dose','perDay','supplyDays','total','sig','route','time','days','dates','strong','doc','src'],guide:['order','days','dates','at','doc','src'],visit:['date','time','open','unknown','place','what','src'],next:['date','time','place','tests','src'],test:['name','before','unknown','place','src'],undecided:['what','options'],review:['open','basis']};
+const KEYS={plan:['v','example','title','start','days','before','orders','guides','visits','next','undecided','confirm','review'],order:['id','name','dose','perDay','supplyDays','total','sig','route','time','days','dates','strong','doc','src'],guide:['order','days','dates','at','confirm','doc','src'],visit:['date','time','open','unknown','place','what','src'],next:['date','time','place','tests','src'],test:['name','before','due','unknown','place','src'],undecided:['what','options'],review:['open','basis']};
 function check(p){
   const bad=[], keys=(o,k,w)=>{for(const x of Object.keys(o||{}))if(!KEYS[k].includes(x))bad.push(`${w}: 형식에 없는 항목 "${x}"`)};
   const src=(o,w)=>{if(typeof o.src!=='string'||!o.src.trim())bad.push(`${w}: 출처(문서와 쪽)가 없습니다`)};
@@ -61,8 +61,12 @@ function check(p){
   // 문서에 흔히 없는 값: 비워 둔 채 지나가지 않게 멈춘다. 사용자가 모른다고 답했을 때만 unknown을 켠다
   const ask=t=>`${t} 사용자에게 묻고 답을 기다립니다. 모른다고 하면 unknown을 true로 적습니다`;
   for(const v of p.visits||[])if(!v.time&&!v.open&&!v.unknown)bad.push(ask(`방문 ${v.date}: 예약 시각이 없습니다. 운영시간(open)을`));
-  for(const t of p.next?.tests||[])if(!t.before&&!t.unknown)bad.push(ask(`검사 ${t.name}: 진료 몇 분 전까지 하는지(before)를`));
+  for(const t of p.next?.tests||[])if(!t.before&&!t.due&&!t.unknown)bad.push(ask(`검사 ${t.name}: 진료 몇 분 전까지 하는지(before), 시각이 없으면 언제까지인지(due)를`));
+  for(const t of p.next?.tests||[])if(t.before&&t.due)bad.push(`검사 ${t.name}: before와 due는 하나만 적습니다`);
   if(!p.example&&!(typeof p.confirm==='string'&&p.confirm.trim()))bad.push('먹는 약 가운데 문서와 다르게 먹는 약이 있는지, 매일 먹는 약을 언제 시작하는지 사용자에게 묻습니다. 받은 답을 confirm에 적습니다');
+  if(!p.example)for(const g of p.guides||[])if((g.at||[]).length>1&&!(typeof g.confirm==='string'&&g.confirm.trim()))bad.push(`${O[g.order]?.name||g.order}: 하루 ${g.at.length}번 먹는 약입니다. 먹는 때를 사용자에게 따로 묻고, 받은 답을 안내의 confirm에 적습니다`);
+  // 이름에 설명을 붙이지 않는다
+  for(const x of[...(p.orders||[]),...(p.next?.tests||[])])if(/[()（）\[\]]/.test(x.name||''))bad.push(`${x.name}: 이름에는 이름만 적습니다. 괄호 설명은 빼고, 필요하면 2쪽에 적습니다`);
   // 문서와 다르게 정한 값은 2쪽에 남아야 한다
   for(const x of[...(p.orders||[]),...(p.guides||[])])if(x.doc){const n=x.name||O[x.order]?.name;if(!(p.review?.open||[]).some(r=>r.join(' ').includes(n)))bad.push(`${n}: 문서와 다른 값인데(${x.doc}) 확인이 필요한 사항(review.open)에 없습니다`)}
   if(!p.review?.open||!p.review?.basis?.length)bad.push('의료진 검토 사항(review.open, review.basis)이 없습니다');
@@ -100,7 +104,7 @@ function page1(p,live,phone){
   const isNow=n=>live&&iso(D(n))===today, cnt=n=>`${n}일${isNow(n)?' <b>오늘</b>':''}`, sd=n=>`${D(n).getMonth()+1}/${D(n).getDate()}`, wd=n=>W[D(n).getDay()];
   const dailyAt=o=>both(p.guides.filter(g=>g.order===o.id).flatMap(g=>g.at).map(a=>when(a,0)));
   // 검사: 마감이 같은 것끼리 묶는다
-  const tests=()=>{const by={};for(const t of p.next.tests||[]){const k=t.before?p.next.time?clock(p.next.time,t.before):`진료 ${span(t.before)} 전`:'';(by[k]??=[]).push(esc(t.name))}return Object.entries(by).map(([k,l])=>l.join(', ')+(k?` (${red(phone?k:k+'까지')}${phone?'까지':''})`:'')).join('<br>')};
+  const tests=()=>{const by={};for(const t of p.next.tests||[]){const k=t.before?p.next.time?clock(p.next.time,t.before):`진료 ${span(t.before)} 전`:t.due?'|'+t.due:'';(by[k]??=[]).push(esc(t.name))}return Object.entries(by).map(([k,l])=>l.join(', ')+(k[0]==='|'?` (${esc(k.slice(1))})`:k?` (${red(phone?k:k+'까지')}${phone?'까지':''})`:'')).join('<br>')};
   // 놓는 방법: 처음 나온 투여 방법끼리 모은다
   const routes=[...new Set(inj.map(o=>o.route))], ways=routes.flatMap(r=>[...new Map(inj.filter(o=>o.route===r).map(o=>[o.name,o])).values()]);
   // 방문 장소: 주사 맞는 날의 장소가 모두 같으면 제목 옆에 한 번, 다르면 날짜마다 적는다
@@ -138,7 +142,7 @@ const page2=p=>`<div class="p2"><h2>의료진 검토 사항</h2>
 <h3>확인이 필요한 사항</h3>${p.review.open.length?list(p.review.open.map(([a,b])=>li(esc(a),esc(b)))):'<p>없음</p>'}
 <h3>일정표 작성 근거</h3>${list(p.review.basis.map(([a,b])=>li(esc(a),esc(b))))}</div>`;
 // 환자 화면에 넣을 것만 남긴다: 출처와 검토 사항을 뺀다
-function forPatient(p){const{review,undecided,confirm,...o}=structuredClone(p);for(const x of[...o.orders,...o.guides,...(o.visits||[]),...(o.next?[o.next,...(o.next.tests||[])]:[])])for(const k of['src','doc','unknown','supplyDays','total','sig'])delete x[k];return o}
+function forPatient(p){const{review,undecided,confirm,...o}=structuredClone(p);for(const x of[...o.orders,...o.guides,...(o.visits||[]),...(o.next?[o.next,...(o.next.tests||[])]:[])])for(const k of['src','doc','unknown','confirm','supplyDays','total','sig'])delete x[k];return o}
 // 환자용 링크: 주소의 # 뒤에 압축해서 담는다. 서버로 가지 않지만 암호가 아니다
 const pipe=async(b,s)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(s)).arrayBuffer());
 const sum=x=>{let h=2166136261;for(const c of x)h=Math.imul(h^c.charCodeAt(0),16777619);return(h>>>0).toString(16).padStart(8,'0')};
