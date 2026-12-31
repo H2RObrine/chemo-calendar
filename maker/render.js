@@ -94,6 +94,11 @@ function notes(p){
   const out=[];
   for(const o of p.orders)if(o.route===ORAL&&Number.isInteger(o.supplyDays)){const l=p.guides.filter(g=>g.order===o.id).flatMap(g=>daysOf(p,g)).length;
     if(isDaily(p,o)?o.supplyDays<p.days:o.supplyDays!==l)out.push(`${o.name} ${o.dose}: 처방은 ${o.supplyDays}일분인데 이 일정에는 ${l}일 먹는 것으로 되어 있습니다`)}
+  // 찾아서 알리기만 한다. 어떻게 적을지는 의료진이 정한다
+  const meds=p.orders.filter(o=>o.route===ORAL), stem=x=>plain(x).replace(/[\d.,]+(mg|mcg|㎎|㎍|µg|μg|g|밀리그램|밀리그람)/gi,''), pair=(f,g)=>{const by={};for(const o of meds)(by[f(o)]??=[]).push(o);return Object.values(by).filter(l=>new Set(l.map(g)).size>1)};
+  for(const l of pair(o=>stem(o.name),o=>plain(o.name)))out.push(`${[...new Set(l.map(o=>o.name))].join(', ')}: 이름의 함량만 다릅니다. 같은 약인지, 어떻게 적을지 의료진에게 물었는지 봅니다`);
+  for(const l of pair(o=>plain(o.name)+'|'+much(o),o=>o.perDay))out.push(`${l[0].name} ${l[0].dose}: 양은 같은데 하루 횟수가 ${l.map(o=>o.perDay+'회').join(', ')}로 다릅니다. 의료진에게 물었는지 봅니다`);
+  if(p.next&&iso(dateOf(p,p.days+1))!==p.next.date)out.push(`다음 진료 예약은 ${md(at(p.next.date))}이고, 이 일정(${p.days}일)이 끝난 다음 날은 ${md(dateOf(p,p.days+1))}입니다. 다음 주기 첫날이 예약과 다르면 2쪽에 적습니다`);
   for(const g of changed(p)){const o=p.orders.find(o=>o.id===g.order);out.push(`${o.name} ${o.dose}: 처음 먹는 양과 달라 빨갛게 표시합니다(${daysOf(p,g).map(n=>md(dateOf(p,n))).join(', ')}). 문서와 맞는지 봅니다`)}
   for(const v of p.visits||[])if(!v.time)out.push(`${v.date}: 예약 시각이 문서에 없습니다`);
   for(const v of p.visits||[])if(!v.place)out.push(`${v.date}: 방문 장소가 없습니다`);
