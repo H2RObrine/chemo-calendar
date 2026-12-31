@@ -62,7 +62,7 @@ function check(p){
   const ask=t=>`${t} 사용자에게 묻고 답을 기다립니다. 모른다고 하면 unknown을 true로 적습니다`;
   for(const v of p.visits||[])if(!v.time&&!v.open&&!v.unknown)bad.push(ask(`방문 ${v.date}: 예약 시각이 없습니다. 운영시간(open)을`));
   for(const t of p.next?.tests||[])if(!t.before&&!t.unknown)bad.push(ask(`검사 ${t.name}: 진료 몇 분 전까지 하는지(before)를`));
-  if(!p.example&&!(typeof p.confirm==='string'&&p.confirm.trim()))bad.push('먹는 약의 양, 횟수, 먹는 때, 먹는 날을 표로 사용자에게 보여 주고 맞는지 묻습니다. 받은 답을 confirm에 적습니다');
+  if(!p.example&&!(typeof p.confirm==='string'&&p.confirm.trim()))bad.push('먹는 약 가운데 문서와 다르게 먹는 약이 있는지, 매일 먹는 약을 언제 시작하는지 사용자에게 묻습니다. 받은 답을 confirm에 적습니다');
   // 문서와 다르게 정한 값은 2쪽에 남아야 한다
   for(const x of[...(p.orders||[]),...(p.guides||[])])if(x.doc){const n=x.name||O[x.order]?.name;if(!(p.review?.open||[]).some(r=>r.join(' ').includes(n)))bad.push(`${n}: 문서와 다른 값인데(${x.doc}) 확인이 필요한 사항(review.open)에 없습니다`)}
   if(!p.review?.open||!p.review?.basis?.length)bad.push('의료진 검토 사항(review.open, review.basis)이 없습니다');
