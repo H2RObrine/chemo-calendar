@@ -1,12 +1,186 @@
-# D-VD 1차 3주 일정표 (시험용)
+# 항암 일정표 만들기
 
-- `hospital.html`: 병원에서 값을 넣는 화면. 두 쪽 문서와 환자용 링크가 나온다.
-- `index.html`: 환자가 링크로 보기만 하는 화면. 링크 없이 열면 지어낸 예시가 보인다.
-- `schedule.js`, `schedule.css`: 두 화면이 함께 쓰는 약 표와 모양.
+항암요법 안내문과 진료후 안내문을 Claude에 올리면, 환자에게 줄 일정표를 만들어 주는 스킬과 도구입니다.
+GitHub를 처음 보는 의료진도 따라 할 수 있게 썼습니다. **그냥 쓰기만 할 때는 GitHub 계정이 없어도 됩니다.**
 
-일정은 링크의 `#` 뒤에 담기며 웹 서버로 보내지지 않는다. 암호가 아니므로 링크를 가진 사람은 누구나 볼 수 있다.
-시험 단계이니 잠그지 않은 파일에는 지어낸 값만 넣는다. 이름, 등록번호, 생년월일은 넣지 않는다. 병원에서 만든 문서가 아니다.
+| A4 1쪽: 환자용 | A4 2쪽: 의료진 검토 사항 | 휴대폰 화면 |
+|---|---|---|
+| <img src="examples/page1.png" width="280" alt="환자용 달력과 약 목록"> | <img src="examples/page2.png" width="280" alt="문서끼리 다른 값과 작성 근거"> | <img src="examples/phone.png" width="200" alt="휴대폰에서 보는 일정"> |
 
-`maker/`: 안내문에서 읽은 일정을 한 형식에 담아 두 쪽 PDF와 환자 화면을 만드는 도구. 요법에 묶이지 않는다.
+모두 지어낸 일정이니 따라 하지 마세요. 직접 열어 보기: [예시 PDF](examples/example.pdf), [예시 휴대폰 화면](https://h2robrine.github.io/chemo-calendar/maker/view.html#2.rZVRT9pQFMe_SnOeL0tvK8j67GcwSwwPne0ICQPSFoMxLIB1UdHEB5iYiWGRKVt8QIeKC_tCvaffYbkt0IISq_HxNvf8_v97z_-ebsEGKBIBvaR-LmR1UCyjqBOwMhZfwEpsdUWg2O8JMp6PBPzbYhd9dtgAAqalGhYoIInSckyUY2ISCGjqpgmKRAl81D_lDR0USiBvaLphgrK2BRkNFNBUQwUCOfUzl2D1Lp61WGcP97tAwMgXLf4ZO012-RPPR1i7Am7I25zA-qnTtwVsD3C76rkw8rn0xLYvv0ZJktB4qkzGght6NqR303NrvZCS2xi5zda8EhVxsCuw2gBPhhAiL3E2DdiaXgqxD6-xdsV-NdztCn49evY4NM7u7IUiM2cwM7l0IIT1a-e-yzq7-G3AC_Omh8PmQUjTufnn3HK1gm6sqJug0CnNCnfA3R-y9oj97gckKTJJ00vq_AXw62yHfEnv4thpRufJzwGpj5ttfgR4WjUDtNOv4H7XtfvRL1CaktT1zVA3jo_c6hX7ccr6jdd0w9QLIdjOHm_IxQtsBaR1NZR0fBixRgOPd15CShFIFzOa7r9X7-kG6RsHNEZTBFQLlDXAToXtVMHL6dObp3u3xjNhNWNmLFASYnmmyo_k7AuOVjmO4LhUInHynlApsNi08aEnYL3tfrfhUaUcUk1EKfJDNDUqkSUSJ0muSQmVCI2ThRwCeN_z1p05qJ8nHwqamsny5bNW_OC8tMoPSaSqFIENful-GjTVS83MxJ9MsiVFFHmQsuq6927_DJ1BRZBweCv4Uw_rXeAu5iCUAoF8Qc-BAmJSEcUvdPm1qPhb-Em-mR9JCvmRFTkCJEUgp5csUB7BZBr-bTzpiHqwkyE7a_G9ujlu22QcXNtuaxeCX3NCXIDwNk4ONflJtPfYXUX4gHaHh6foES9tdn7Aw-w8HOBlZZGlVhW3q85NZXrKcvk_.d759dca1)
 
-`s/`: 짧은 링크로 여는 잠근 일정. 열쇠는 링크에만 있다.
+## 차례
+1. [왜 만들었나](#1-왜-만들었나)
+2. [왜 이렇게 나누었나](#2-왜-이렇게-나누었나)
+3. [쓰기 전에: 개인정보와 병원 규정](#3-쓰기-전에-개인정보와-병원-규정)
+4. [설치하고 쓰기](#4-설치하고-쓰기)
+5. [휴대폰 링크: 긴 링크와 짧은 링크](#5-휴대폰-링크-긴-링크와-짧은-링크)
+6. [파일 내려받기](#6-파일-내려받기)
+7. [내 것으로 복사해 쓰기 (포크)](#7-내-것으로-복사해-쓰기-포크)
+8. [아직 안 되는 것](#8-아직-안-되는-것)
+9. [자주 막히는 곳](#9-자주-막히는-곳)
+10. [파일 설명, 라이선스, 확인한 것](#10-파일-설명-라이선스-확인한-것)
+
+## 1. 왜 만들었나
+항암 치료를 받는 환자는 보통 두 가지 종이를 받습니다. 항암요법 안내문에는 "1일, 4일, 8일"처럼 치료 순서로 적혀 있고, 진료후 안내문에는 "3월 8일 오후 2시"처럼 예약 날짜로 적혀 있습니다. 환자는 둘을 맞추어 보며 다음을 스스로 알아내야 합니다.
+
+- 오늘 병원에 가는 날인가, 몇 시까지 어디로 가는가
+- 오늘 무슨 약을 언제 몇 알 먹는가
+
+이 도구는 두 문서를 합쳐 **날짜마다 할 일**을 한 장에 보여 줍니다. 의료진이 값을 하나씩 입력하지 않고 문서만 올리면 되게 했습니다. 두 문서의 값이 다르면 도구가 고르지 않고 의료진에게 묻습니다.
+
+## 2. 왜 이렇게 나누었나
+일정표는 환자가 던지는 질문의 차례대로 나누었습니다. 스킬이 의료진에게 묻는 차례도 같습니다.
+
+| 묶음 | 환자의 질문 | 이렇게 나눈 이유 |
+|---|---|---|
+| **병원 방문** | 언제, 어디로 가나요? | 놓치면 치료가 미뤄지므로 달력에서 빨간 글씨로 보입니다. 예약 시각이 없는 날은 주사실 운영시간을 적습니다. |
+| **날짜별 주사** | 가면 무엇을 맞나요? | 주사는 병원에서만 맞습니다. 환자가 스스로 할 일이 없어 용량은 빼고, 약 이름과 놓는 방법, 걸리는 시간만 적습니다. |
+| **주사 일정과 관계되는 약** | 오늘만 먹는 약이 있나요? | 주사 전날, 당일, 다음 날처럼 날마다 달라 가장 헷갈립니다. 약별이 아니라 **날짜별**로 적습니다. |
+| **매일 먹는 약** (주사 일정과 관계없는 약) | 날마다 먹는 약은요? | 날짜마다 되풀이해 적으면 달력이 복잡해져, 맨 위에 한 번만 적습니다. |
+| **다음 진료와 검사** | 다음에는 언제 오나요? | 검사마다 마감이 다를 수 있습니다. 채혈은 "오후 2시까지", X선은 "진료 전까지"처럼 따로 적습니다. |
+
+- **약을 두 묶음으로 나눈 까닭**: 처방에는 보통 약 이름, 한 번 먹는 양, 하루 횟수, 며칠분인지가 있습니다. **어느 날 먹는지는 안내문에만** 있습니다. 그래서 날짜에 매인 약과 매일 먹는 약을 나누어, 날짜는 반드시 안내문에서 가져옵니다.
+- **날짜 세는 법**: 첫 주사일이 1일, 그 전날은 -1일입니다. 0일은 헷갈리기 쉬워 쓰지 않습니다.
+- **둘째 쪽을 따로 둔 까닭**: 1쪽은 환자만, 2쪽은 의료진만 봅니다. 문서끼리 다른 값, 뜻이 적히지 않은 기호, 값의 출처(문서와 쪽)를 2쪽에 모읍니다. 휴대폰 화면에는 2쪽 내용이 나오지 않습니다.
+
+## 3. 쓰기 전에: 개인정보와 병원 규정
+1. **올리기 전에 이름, 등록번호, 생년월일, 의사 이름을 가리세요.** 결과물에 옮기지 않도록 만들었지만, 문서를 올리면 그 내용은 병원 밖의 Claude로 갑니다.
+2. **소속 병원의 규정을 먼저 확인하세요.** 환자 문서를 외부 AI에 올려도 되는지, 병원 안내문을 고쳐 써도 되는지는 병원마다 다릅니다. 안내문에 "동의 없이 수정, 변경, 복사할 수 없다"고 적힌 경우도 있습니다.
+3. **안내문 원본이나 실제 일정을 GitHub에 올리지 마세요.** 이 저장소와 이것을 포크한 저장소는 누구나 볼 수 있습니다.
+4. **환자에게 주기 전에 의료진이 원본과 대조하세요.** AI는 스캔한 글씨를 잘못 읽을 수 있습니다. 2쪽의 "확인이 필요한 사항"을 먼저 보세요.
+5. 이 도구는 용량을 계산하거나 권하지 않습니다. 문서에 적힌 일정을 옮겨 적는 진료 보조용입니다. 병원이 만들거나 승인한 것이 아니며, 관련 규제 해당 여부는 확인하지 않았습니다.
+
+## 4. 설치하고 쓰기
+### 필요한 것
+- Claude 계정. 스킬은 무료 요금제에서도 쓸 수 있습니다([Claude 도움말](https://support.claude.com/en/articles/12512180-use-skills-in-claude)).
+- 아래 두 설정. 메뉴 이름은 영어 화면 기준입니다. 한국어 화면의 이름은 확인하지 않았습니다.
+  1. **Settings → Capabilities**에서 **Code execution and file creation**을 켭니다. 새 화면에서는 이름이 **Create and edit files**입니다.
+  2. 같은 곳의 **Allow network egress**를 켭니다. 스킬이 이 저장소에서 도구를 받아 오는 데 필요합니다([Claude 도움말](https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude)).
+- 병원이나 단체가 계약한 Team, Enterprise 계정은 관리자가 이 설정을 정합니다. 안 보이면 관리자에게 부탁하세요.
+
+### 설치 (한 번만)
+1. [chemo-calendar.zip 내려받기](skill/chemo-calendar.zip?raw=true). 압축을 풀지 않습니다. 맥에서 저절로 풀렸다면 `chemo-calendar` 폴더를 다시 압축하세요.
+2. Claude 왼쪽 메뉴에서 **Plugins**를 누릅니다.
+3. **Add → Upload plugin**을 누르고 받은 ZIP을 올립니다.
+4. 메뉴에 Plugins 대신 **Customize**가 보이면 **Customize → Skills → + → Create skill → Upload a skill**입니다.
+5. 목록에 `chemo-calendar`가 보이고 스위치가 켜져 있으면 끝입니다.
+
+### 쓰기
+1. 새 대화를 열고 **항암요법 안내문**과 **진료후 안내문**을 올립니다. PDF나 사진 모두 됩니다. 먹는 약 처방전이 있으면 함께 올립니다.
+2. 이렇게 씁니다: `이 안내문으로 항암 일정표를 만들어 줘. 첫 주사일은 3월 8일이야.`
+3. Claude가 묶음별로 묻습니다. 보기에서 고르거나 직접 적습니다. 다음은 거의 늘 묻습니다.
+   - 예약 시각이 없는 날의 주사실 운영시간
+   - 하루 두 번 이상 먹는 약의 먹는 때
+   - 매일 먹는 약을 시작하는 날
+   - 검사를 진료 얼마 전까지 해야 하는지
+4. PDF와 휴대폰 화면 파일을 받습니다. **2쪽을 읽고 원본과 대조한 뒤** 1쪽을 환자에게 줍니다.
+5. 고칠 것은 같은 대화에서 말로 부탁합니다. 예: `X선은 진료 전까지로 바꿔 줘.`
+
+## 5. 휴대폰 링크: 긴 링크와 짧은 링크
+환자에게 그림으로 보내면 메신저가 화질을 낮춰 글씨가 흐려질 수 있습니다. 링크로 보내면 글자가 선명하고, 환자는 로그인이나 앱 설치 없이 봅니다.
+
+| | 긴 링크 | 짧은 링크 |
+|---|---|---|
+| 길이 | 약 1,000자 | 약 70자 |
+| 일정은 어디에 있나 | 링크 안에 모두 들어 있음 | 암호로 잠근 파일로 웹에 있음. 여는 열쇠는 링크 안에만 있음 |
+| 필요한 것 | 없음. **누구나 바로** | 자기 GitHub 저장소([7번](#7-내-것으로-복사해-쓰기-포크)) |
+| 일정이 바뀌면 | 새 링크를 다시 보냄 | **같은 링크**에서 내용만 바뀜 |
+| 지우기 | 이미 보낸 링크는 막을 수 없음 | 파일을 지우면 링크가 열리지 않음. 잠근 파일은 저장소 기록에 남음 |
+
+**둘 다 링크를 가진 사람은 누구나 볼 수 있고, 다른 사람에게 전달할 수도 있습니다.** 환자 본인에게만 보내세요. 외부의 주소 줄이기 사이트에는 넣지 마세요. 긴 링크를 넣으면 일정이 그 회사에 남습니다.
+
+### 긴 링크 만들기
+일정표를 만든 대화에서 `휴대폰으로 보낼 긴 링크를 만들어 줘`라고 합니다. 나온 링크를 **처음부터 끝까지** 복사해 보냅니다. 일정은 주소의 `#` 뒤에 있고, 브라우저는 이 부분을 웹 서버로 보내지 않습니다. 다만 암호는 아니어서 링크를 전달하는 메신저에는 그대로 남습니다.
+
+### 짧은 링크 만들기
+1. 먼저 [7번](#7-내-것으로-복사해-쓰기-포크)을 끝냅니다.
+2. 자기 저장소에 올릴 수 있는 Claude Code 대화([claude.ai/code](https://claude.ai/code))에서 일정표를 만들고 `짧은 링크를 만들어 줘`라고 합니다.
+3. 올린 뒤 열리기까지 1~2분 걸릴 수 있습니다. 직접 열어 확인한 뒤 보냅니다.
+
+**보낸 뒤 일정이 바뀌면**: `이 짧은 링크의 내용을 고쳐 줘`라고 하고 전에 보낸 링크를 함께 붙여 넣습니다. 열쇠는 그 링크에만 있으니 **링크를 따로 보관해 두세요.** 잃어버리면 새 링크를 만들어야 합니다.
+
+**왜 이 저장소에 바로 짧은 링크를 만들 수 없나요?** 짧은 링크는 저장소에 파일을 올려야 합니다. 그 권한을 공개 스킬에 넣으면 누구나 이 저장소를 바꾸거나 지울 수 있고, 여러 환자의 일정이 한 사람의 계정에 쌓입니다. 그래서 각자 포크해서 쓰도록 했습니다.
+
+## 6. 파일 내려받기
+GitHub 계정이 없어도 됩니다.
+
+- **스킬만**: [chemo-calendar.zip](skill/chemo-calendar.zip?raw=true)을 누릅니다. 보통은 이것이면 됩니다.
+- **전부**: [저장소 첫 화면](https://github.com/H2RObrine/chemo-calendar)의 파일 목록 위에서 **Code** 단추를 누르고 **Download ZIP**을 누릅니다([GitHub 도움말](https://docs.github.com/en/get-started/start-your-journey/downloading-files-from-github)). 이 ZIP은 스킬로 올리는 파일이 아닙니다. 그 안의 `skill/chemo-calendar.zip`을 올리세요.
+
+## 7. 내 것으로 복사해 쓰기 (포크)
+**포크(fork)**는 이 저장소를 통째로 자기 GitHub 계정에 복사하는 것입니다. 복사본은 마음대로 고쳐도 원본에 영향이 없습니다. 짧은 링크를 만들거나 모양을 병원에 맞게 바꾸고 싶을 때 합니다. 긴 링크만 쓴다면 필요 없습니다.
+
+공개 저장소를 포크하면 복사본도 공개되고, 비공개로 바꿀 수 없습니다([GitHub 도움말](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/about-permissions-and-visibility-of-forks)).
+
+### 1단계. 포크하기
+1. [github.com](https://github.com)에서 계정을 만들고 로그인합니다. 계정 이름이 링크에 보이니, 드러나도 괜찮은 이름으로 정하세요.
+2. [이 저장소](https://github.com/H2RObrine/chemo-calendar) 오른쪽 위의 **Fork**를 누릅니다.
+3. 이름은 `chemo-calendar` 그대로 두고 **Create fork**를 누릅니다([GitHub 도움말](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/fork-a-repo)).
+
+### 2단계. 웹 주소 켜기 (GitHub Pages)
+1. 자기 저장소의 위쪽 메뉴에서 **Settings**를 누릅니다.
+2. 왼쪽 메뉴에서 **Pages**를 누릅니다.
+3. **Build and deployment** 아래에서 **Deploy from a branch**를 고릅니다.
+4. 가지(branch)는 **main**, 폴더는 **/ (root)**로 두고 **Save**를 누릅니다([GitHub 도움말](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)).
+5. 몇 분 뒤 `https://내계정이름.github.io/chemo-calendar/`가 열리면 됩니다.
+
+### 3단계. 스킬의 주소 바꾸기
+1. 자기 저장소에서 `skill/chemo-calendar/SKILL.md`를 엽니다.
+2. 오른쪽 위의 연필 모양을 누릅니다.
+3. "이 스킬이 쓰는 주소" 아래의 **두 줄만** 바꿉니다.
+   ```
+   - 저장소: `https://github.com/내계정이름/chemo-calendar`
+   - 웹 주소: `https://내계정이름.github.io/chemo-calendar/`
+   ```
+4. **Commit changes...**를 누르고, 이어서 **Commit changes**를 누릅니다([GitHub 도움말](https://docs.github.com/en/repositories/working-with-files/managing-files/editing-files)).
+5. 고친 스킬을 Claude에 넣습니다. 저장소를 고쳐도 이미 설치한 스킬은 저절로 바뀌지 않습니다.
+   - **쉬운 방법**: 스킬을 이미 설치했다면 Claude에게 `chemo-calendar 스킬의 저장소와 웹 주소를 이 두 줄로 바꿔 줘`라고 하고 두 줄을 붙여 넣은 뒤, 나온 카드에서 저장합니다. 카드가 나오지 않으면 아래 방법을 씁니다.
+   - **직접 하는 방법**: 컴퓨터에 `chemo-calendar` 폴더를 만들고 고친 `SKILL.md`를 넣은 뒤, **폴더째** 압축해 [4번](#4-설치하고-쓰기)처럼 올립니다. 함께 있던 `skill/chemo-calendar.zip`에는 아직 원래 주소가 들어 있습니다.
+
+### 4단계. Claude를 내 저장소에 연결하기 (짧은 링크에만 필요)
+1. [claude.ai/code](https://claude.ai/code)에 로그인하고 안내에 따라 GitHub를 연결합니다. Pro, Max, Ultra, Team 요금제에서 되고, Enterprise는 Claude Code가 포함된 자리가 필요합니다([Claude Code 문서](https://code.claude.com/docs/en/web-quickstart)).
+2. 저장소에 올리기가 거절되면 [Claude GitHub 앱](https://github.com/apps/claude/installations/new)을 자기 계정의 `chemo-calendar`에 설치합니다.
+3. 입력칸 아래에서 저장소로 **자기 계정의** `chemo-calendar`를 고릅니다.
+4. 안내문을 올리고 일정표를 부탁합니다. 스킬을 찾지 못하면 `skill/chemo-calendar/SKILL.md를 읽고 그대로 해 줘`라고 합니다.
+5. Claude가 다른 가지(branch)에 올렸다고 하면 아직 링크가 열리지 않습니다. **Create PR**을 누른 뒤 GitHub에서 합치면(merge) 열립니다.
+
+### 원본이 고쳐졌을 때 따라가기
+자기 저장소의 파일 목록 위에서 **Sync fork → Update branch**를 누릅니다([GitHub 도움말](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/syncing-a-fork)). `SKILL.md`를 양쪽에서 고쳤으면 충돌한다고 나올 수 있습니다. 그때는 자기 주소 두 줄을 남기면 됩니다.
+
+### 포크한 뒤 지워도 되는 것과 안 되는 것
+- `s/` 안의 이름이 긴 파일은 원본에서 만든 짧은 링크용 잠근 파일입니다. 열쇠 없이는 열 수 없고, 포크에서는 지워도 됩니다. `s/index.html`은 남겨 두세요.
+- `maker/`와 `s/index.html`을 옮기거나 지우면 이미 보낸 링크가 열리지 않습니다.
+
+## 8. 아직 안 되는 것
+- **집에서 맞는 주사**: 병원 방문 없이 맞는 주사는 표시하지 못합니다.
+- **주입 펌프**: 며칠에 걸쳐 들어가는 주사와 펌프를 빼러 가는 날을 따로 표시하지 못합니다.
+- **입원해서 받는 요법**: 외래로 다니는 일정만 다룹니다.
+- **필요할 때만 먹는 약**: 항구토제, 지사제처럼 날짜가 없는 약은 달력에 넣지 못하고 2쪽에만 적습니다.
+- **한 번에 여러 차수**: 한 차수(3주나 4주)씩 만듭니다.
+- 실제 안내문으로 시험한 요법은 D-VD 1차 하나입니다. 다른 요법은 지어낸 예시로만 확인했으니 더 꼼꼼히 대조하세요.
+
+## 9. 자주 막히는 곳
+| 이런 일이 생기면 | 이렇게 하세요 |
+|---|---|
+| Claude가 도구를 받지 못한다고 한다 | 4번의 **Allow network egress**가 켜져 있는지 봅니다. 켠 뒤에는 새 대화에서 다시 합니다. |
+| ZIP이 올라가지 않는다 | ZIP을 열었을 때 `chemo-calendar` 폴더가 먼저 보이고 그 안에 `SKILL.md`가 있어야 합니다. |
+| "만들지 않았습니다"라고 한다 | 고장이 아닙니다. 값이 빠졌거나 서로 맞지 않아 멈춘 것입니다. 묻는 말에 답하면 이어집니다. |
+| "일정을 읽을 수 없습니다"가 보인다 | 링크가 중간에 잘렸거나, 짧은 링크를 올린 지 얼마 되지 않았습니다. 끝까지 복사했는지 보고 몇 분 뒤 다시 엽니다. |
+| 모양을 바꾸고 싶다 | 포크한 뒤 Claude에게 `maker/render.css와 render.js를 고쳐 줘`라고 부탁합니다. |
+
+## 10. 파일 설명, 라이선스, 확인한 것
+| 파일 | 하는 일 |
+|---|---|
+| `skill/chemo-calendar/SKILL.md` | Claude가 따라 하는 설명서. 묻는 차례와 규칙이 적혀 있음 |
+| `skill/chemo-calendar.zip` | 위 파일을 바로 올릴 수 있게 묶은 것 |
+| `maker/` | PDF와 휴대폰 화면을 그리는 도구([설명](maker/README.md), [일정 형식](maker/format.md)) |
+| `s/` | 짧은 링크로 여는 잠근 일정 |
+| `examples/` | 지어낸 예시 |
+| `index.html` | 웹 주소를 그냥 열었을 때 보이는 안내 |
+
+**라이선스**: [MIT](LICENSE). 라이선스 글만 함께 두면 자유롭게 쓰고 고치고 나누어도 됩니다. 보증은 없습니다. 단, `maker/fonts/`의 IBM Plex Sans KR은 MIT가 아니라 [SIL Open Font License 1.1](maker/fonts/LICENSE.txt)을 따릅니다. 병원 안내문의 저작권은 각 병원에 있고 이 라이선스에 들어가지 않습니다.
+
+**확인한 것과 확인하지 않은 것** (2026년 12월 31일)
+- 메뉴 이름은 위에 이어 둔 Claude와 GitHub의 공식 영어 문서에서 확인했습니다. 화면은 바뀔 수 있습니다.
+- 다른 계정으로 포크부터 짧은 링크까지 처음부터 끝까지 해 보지는 않았습니다. 막히는 곳이 있으면 저장소의 **Issues**에 적어 주세요. 환자 정보나 실제 일정은 적지 마세요.
