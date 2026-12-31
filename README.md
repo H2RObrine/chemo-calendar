@@ -1,6 +1,12 @@
 # 항암 일정표 만들기
 
-항암요법 안내문과 진료후 안내문을 Claude에 올리면, 환자에게 줄 일정표를 만들어 주는 스킬과 도구입니다.
+항암요법 안내문과 진료후 안내문을 Claude에 올리면, 환자에게 줄 일정표를 만들어 주는 스킬과 도구입니다. 일정표는 두 가지입니다.
+
+| 이름 | 쓰는 곳 |
+|---|---|
+| **A4 PDF 일정표** | 두 쪽입니다. 종이로 인쇄해서 줍니다. |
+| **모바일 웹 일정표** | 링크를 누르면 휴대폰 화면에 맞게 열립니다. PDF가 아닙니다. |
+
 GitHub를 처음 보는 의료진도 따라 할 수 있게 썼습니다. **그냥 쓰기만 할 때는 GitHub 계정이 없어도 됩니다.**
 
 ## 바로 시작하기
@@ -8,19 +14,19 @@ GitHub를 처음 보는 의료진도 따라 할 수 있게 썼습니다. **그�
 2. Claude에서 **새 채팅**을 열고 **항암요법 안내문**과 **진료후 안내문**을 올립니다. 먼저 이름과 등록번호를 [가립니다](#3-쓰기-전에-개인정보와-병원-규정).
 3. 아래 문장을 복사해 붙여 넣고, **첫 주사일과 몇 번째 사이클인지를 환자에 맞게 바꾼 뒤** 보냅니다. (지어낸 날짜입니다.)
    ```
-   chemo-calendar 스킬로 일정표와 휴대폰 링크를 만들어 줘. 첫 주사일은 2030년 3월 4일이고 첫 번째 사이클(1차)이야.
+   chemo-calendar 스킬로 A4 PDF 일정표와 모바일 웹 일정표(링크)를 만들어 줘. 첫 주사일은 2030년 3월 4일이고 첫 번째 사이클(1차)이야.
    ```
    첫 주사일이 진료후 안내문에 적혀 있으면 빼도 됩니다.
 4. Claude가 묻는 말에 답하면 아래와 같은 결과가 나옵니다.
 
 ## 이런 것이 나옵니다
-**A4 두 쪽 PDF**
+**A4 PDF 일정표** (두 쪽)
 
 | 1쪽: 환자용 | 2쪽: 의료진 검토 사항 |
 |---|---|
 | <img src="examples/page1.png" width="400" alt="환자용 달력과 약 목록"> | <img src="examples/page2.png" width="400" alt="문서끼리 다른 값과 작성 근거"> |
 
-**휴대폰 화면** (실제로는 ①부터 ⑤까지 한 화면으로 이어지며, 아래로 내리며 봅니다)
+**모바일 웹 일정표** (실제로는 ①부터 ⑤까지 한 화면으로 이어지며, 아래로 내리며 봅니다)
 
 <table><tr valign="top">
 <td><b>① 매일 먹는 약과 날짜별 일정</b><br><img src="examples/phone-1-schedule.png" width="250" alt="매일 먹는 약 이름과 날짜마다 병원 시각과 먹는 약"></td>
@@ -28,14 +34,14 @@ GitHub를 처음 보는 의료진도 따라 할 수 있게 썼습니다. **그�
 <td><b>④ 주사 일정과 관계되는 약</b><br><img src="examples/phone-4-related.png" width="250" alt="날짜마다 언제 무슨 약을 먹는지"><br><br><b>⑤ 다음 검사와 진료 장소</b><br><img src="examples/phone-5-next.png" width="250" alt="채혈, X선, 진료 장소"></td>
 </tr></table>
 
-모두 지어낸 일정이니 따라 하지 마세요. 직접 열어 보기: [예시 PDF](examples/example.pdf), [예시 휴대폰 화면](https://h2robrine.github.io/chemo-calendar/maker/view.html#2.rZXRThpBFIZfZXOuh2ZnEaRz7TOYJoaLqTslJBTI7mowhgYQG5WaeAEVUzE0UksbL9CiYkNfiDn7Ds3uArugxNV4Obtzvv-fOf_MbMMmMI2AKPCP-YwAZhkbgoCVtpwBrERWVxSKva4SxfOhgn-b8qInD-tAwLS4YQEDTdWWI2o0oiaAgM63TGAaJfBefMgZAhglkDN0YZjA1rYhrQMDnRscCGT5R0dC1jp41pTtfTzoAAEjt2E5n7HdkD9_4PkQK5fgGHInx7F2OupVFWz1cafsujBy2dTEtie_RkmC0FiySMaCmyIT0Lvu2pVuQMmuD-1Gc16JqtjfU2SljycDCJCXHDb12booBNiHV1i5lL_q9k4JPx89uRwak7fVhSIzazDT2ZQvhLWr0V1Htvfwa98pzJkuDhtfApqj63-jG0ctL4wVvgWMTmlWsAP2wUC2hvJ3zydpoUm6KPD5DXC2sxXwpb2JYbsRnhd9Ckg93GzzQ8BT3PTRo14JDzp2tRd-A7Upia9vBbpxfGSXL-X3U9mrv6QbpsgHYLv7TkMunmHLJ63zQNLxfijrdTzefQ4pSSC1kdaFd17do-unbxzQCE0S4BawNcB2Se6Wwc3p45Onc7fHd8Jq2kxbwOJqcabKi-TsCQ5XOY7guFQjMfKWUM232KjifVfBWsv-VoUHldGAajxMkReiqVGNLJEYSTialFCN0BhZyCGAd1133J6DennyoKDzdMYZPmnFC85zq7yQhKpKEth0Nt1Lg87d1Mzc-JObbImpqhOkDF93z-2fwahfUjQc3CjerYe1Djgu5iCUAoFcXmSBgZpgqvqJLr8UFXsNP4lX86NpAT9RFg0BSRLIioIF7AEsSoPPxqOOqAs7GcizJvgPcFwlYAlz3MLJ1XBVtZt7ixDuz8miJo9Ea1_elt5htb2oqlnGnfLoujRdS7H4Hw.924fa768)
+모두 지어낸 일정이니 따라 하지 마세요. 직접 열어 보기: [예시 A4 PDF 일정표](examples/example.pdf), [예시 모바일 웹 일정표](https://h2robrine.github.io/chemo-calendar/maker/view.html#2.rZXRThpBFIZfZXOuh2ZnEaRz7TOYJoaLqTslJBTI7mowhgYQG5WaeAEVUzE0UksbL9CiYkNfiDn7Ds3uArugxNV4Obtzvv-fOf_MbMMmMI2AKPCP-YwAZhkbgoCVtpwBrERWVxSKva4SxfOhgn-b8qInD-tAwLS4YQEDTdWWI2o0oiaAgM63TGAaJfBefMgZAhglkDN0YZjA1rYhrQMDnRscCGT5R0dC1jp41pTtfTzoAAEjt2E5n7HdkD9_4PkQK5fgGHInx7F2OupVFWz1cafsujBy2dTEtie_RkmC0FiySMaCmyIT0Lvu2pVuQMmuD-1Gc16JqtjfU2SljycDCJCXHDb12booBNiHV1i5lL_q9k4JPx89uRwak7fVhSIzazDT2ZQvhLWr0V1Htvfwa98pzJkuDhtfApqj63-jG0ctL4wVvgWMTmlWsAP2wUC2hvJ3zydpoUm6KPD5DXC2sxXwpb2JYbsRnhd9Ckg93GzzQ8BT3PTRo14JDzp2tRd-A7Upia9vBbpxfGSXL-X3U9mrv6QbpsgHYLv7TkMunmHLJ63zQNLxfijrdTzefQ4pSSC1kdaFd17do-unbxzQCE0S4BawNcB2Se6Wwc3p45Onc7fHd8Jq2kxbwOJqcabKi-TsCQ5XOY7guFQjMfKWUM232KjifVfBWsv-VoUHldGAajxMkReiqVGNLJEYSTialFCN0BhZyCGAd1133J6DennyoKDzdMYZPmnFC85zq7yQhKpKEth0Nt1Lg87d1Mzc-JObbImpqhOkDF93z-2fwahfUjQc3CjerYe1Djgu5iCUAoFcXmSBgZpgqvqJLr8UFXsNP4lX86NpAT9RFg0BSRLIioIF7AEsSoPPxqOOqAs7GcizJvgPcFwlYAlz3MLJ1XBVtZt7ixDuz8miJo9Ea1_elt5htb2oqlnGnfLoujRdS7H4Hw.924fa768)
 
 ## 차례
 1. [왜 만들었나](#1-왜-만들었나)
 2. [왜 이렇게 나누었나](#2-왜-이렇게-나누었나)
 3. [쓰기 전에: 개인정보와 병원 규정](#3-쓰기-전에-개인정보와-병원-규정)
 4. [설치하고 쓰기](#4-설치하고-쓰기)
-5. [휴대폰 링크: 긴 링크와 짧은 링크](#5-휴대폰-링크-긴-링크와-짧은-링크)
+5. [모바일 웹 일정표를 여는 주소: 긴 링크와 짧은 링크](#5-모바일-웹-일정표를-여는-주소-긴-링크와-짧은-링크)
 6. [파일 내려받기](#6-파일-내려받기)
 7. [내 것으로 복사해 쓰기 (포크)](#7-내-것으로-복사해-쓰기-포크)
 8. [아직 안 되는 것](#8-아직-안-되는-것)
@@ -64,7 +70,7 @@ GitHub를 처음 보는 의료진도 따라 할 수 있게 썼습니다. **그�
 - **약을 두 묶음으로 나눈 까닭**: 처방에는 보통 약 이름, 한 번 먹는 양, 하루 횟수, 며칠분인지가 있습니다. **어느 날 먹는지는 안내문에만** 있습니다. 그래서 날짜에 매인 약과 매일 먹는 약을 나누어, 날짜는 반드시 안내문에서 가져옵니다.
 - **찾아서 알리고, 결정은 의료진이 합니다**: 이 스킬은 문서끼리 다른 값, 모자라는 약, 다음 주기와 예약의 차이를 찾아 묻거나 2쪽에 적습니다. 어느 쪽이 맞는지 스스로 정하지 않습니다. 병원에 맞게 자동으로 처리하고 싶은 것이 있으면 [포크해서](#7-내-것으로-복사해-쓰기-포크) 고쳐 쓰세요.
 - **날짜 세는 법**: 첫 주사일이 1일, 그 전날은 -1일입니다. 0일은 헷갈리기 쉬워 쓰지 않습니다.
-- **둘째 쪽을 따로 둔 까닭**: 1쪽은 환자만, 2쪽은 의료진만 봅니다. 문서끼리 다른 값, 뜻이 적히지 않은 기호, 값의 출처(문서와 쪽)를 2쪽에 모읍니다. 휴대폰 화면에는 2쪽 내용이 나오지 않습니다.
+- **A4 PDF 일정표에 둘째 쪽을 따로 둔 까닭**: 1쪽은 환자만, 2쪽은 의료진만 봅니다. 문서끼리 다른 값, 뜻이 적히지 않은 기호, 값의 출처(문서와 쪽)를 2쪽에 모읍니다. 모바일 웹 일정표에는 2쪽 내용이 나오지 않습니다.
 
 ## 3. 쓰기 전에: 개인정보와 병원 규정
 1. **올리기 전에 이름, 등록번호, 생년월일, 의사 이름을 가리세요.** 결과물에 옮기지 않도록 만들었지만, 문서를 올리면 그 내용은 병원 밖의 Claude로 갑니다.
@@ -80,9 +86,9 @@ GitHub를 처음 보는 의료진도 따라 할 수 있게 썼습니다. **그�
 
   <img src="examples/settings.png" width="560" alt="Capabilities 설정 화면. Create and edit files와 Use the internet while making files가 켜져 있음">
 
-  1. **Create and edit files**: 켭니다. PDF와 휴대폰 화면 파일을 만드는 데 필요합니다.
+  1. **Create and edit files**: 켭니다. A4 PDF 일정표와 모바일 웹 일정표를 만드는 데 필요합니다.
   2. **Use the internet while making files**: 켭니다. 스킬이 이 저장소에서 도구를 받아 오는 데 필요합니다.
-  3. **Allowed websites**: **Standard download sites only** 그대로 두면 됩니다. 이 상태에서 PDF와 휴대폰 화면이 만들어졌습니다.
+  3. **Allowed websites**: **Standard download sites only** 그대로 두면 됩니다. 이 상태에서 A4 PDF 일정표와 모바일 웹 일정표가 만들어졌습니다.
 
   2027년 1월 1일에 본 영어 화면입니다. 요금제나 앱에 따라 이름이 다를 수 있습니다. 예전 화면에서는 1번이 Code execution and file creation, 2번이 Allow network egress였습니다([Claude 도움말](https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude)).
 - 병원이나 단체가 계약한 Team, Enterprise 계정은 관리자가 이 설정을 정합니다. 안 보이면 관리자에게 부탁하세요.
@@ -98,13 +104,13 @@ GitHub를 처음 보는 의료진도 따라 할 수 있게 썼습니다. **그�
 1. **새 채팅**을 열고 **항암요법 안내문**과 **진료후 안내문**을 올립니다. PDF나 사진 모두 됩니다. 먹는 약 처방전이 있으면 함께 올립니다.
 2. 스킬 이름, 첫 주사일, 몇 번째 사이클인지를 적어 부탁합니다. 아래에서 하나를 복사해 **날짜와 사이클을 환자에 맞게 바꿔** 쓰세요. (지어낸 날짜입니다.)
 
-   일정표만 만들 때
+   **A4 PDF 일정표만 만들 때**
    ```
-   chemo-calendar 스킬로 일정표를 만들어 줘. 첫 주사일은 2030년 3월 4일이고 첫 번째 사이클(1차)이야.
+   chemo-calendar 스킬로 A4 PDF 일정표를 만들어 줘. 첫 주사일은 2030년 3월 4일이고 첫 번째 사이클(1차)이야.
    ```
-   휴대폰 링크까지 만들 때
+   **A4 PDF 일정표와 모바일 웹 일정표를 함께 만들 때**
    ```
-   chemo-calendar 스킬로 일정표와 휴대폰 링크를 만들어 줘. 첫 주사일은 2030년 3월 4일이고 첫 번째 사이클(1차)이야.
+   chemo-calendar 스킬로 A4 PDF 일정표와 모바일 웹 일정표(링크)를 만들어 줘. 첫 주사일은 2030년 3월 4일이고 첫 번째 사이클(1차)이야.
    ```
    - 첫 주사일은 이번 사이클에서 **주사를 처음 맞는 날**입니다. 처방을 받은 날이 아닙니다.
    - "1차"만 쓰면 1차 치료(first-line)로도 읽힐 수 있어 "첫 번째 사이클"이라고 함께 적습니다. 두 번째면 "두 번째 사이클(2차)"입니다.
@@ -115,10 +121,12 @@ GitHub를 처음 보는 의료진도 따라 할 수 있게 썼습니다. **그�
    - 매일 먹는 약을 시작하는 날
    - 이름의 함량만 다른 약이나 하루 횟수만 바뀌는 약이 있으면, 같은 약인지와 어떻게 적을지
    - 다음 진료 때 검사가 있으면, 진료 얼마 전에 오시게 할지
-4. PDF와 휴대폰 화면 파일을 받습니다. **2쪽을 읽고 원본과 대조한 뒤** 1쪽을 환자에게 줍니다.
+4. A4 PDF 일정표 파일을 받습니다. **2쪽을 읽고 원본과 대조한 뒤** 1쪽을 인쇄해 환자에게 줍니다. 모바일 웹 일정표는 링크로 받아 환자에게 보냅니다. 함께 나오는 HTML 파일은 같은 화면을 인터넷 없이 미리 보는 파일입니다.
 5. 고칠 것은 같은 대화에서 말로 부탁합니다. 예: `다음 진료에는 1시간 전에 오시게 바꿔 줘.`
 
-## 5. 휴대폰 링크: 긴 링크와 짧은 링크
+## 5. 모바일 웹 일정표를 여는 주소: 긴 링크와 짧은 링크
+긴 링크와 짧은 링크는 모두 **모바일 웹 일정표를 여는 주소**입니다. A4 PDF 일정표를 여는 주소가 아닙니다. PDF는 파일로 받아 인쇄합니다.
+
 환자에게 그림으로 보내면 메신저가 화질을 낮춰 글씨가 흐려질 수 있습니다. 링크로 보내면 글자가 선명하고, 환자는 로그인이나 앱 설치 없이 봅니다.
 
 | | 긴 링크 | 짧은 링크 |
@@ -132,11 +140,11 @@ GitHub를 처음 보는 의료진도 따라 할 수 있게 썼습니다. **그�
 **둘 다 링크를 가진 사람은 누구나 볼 수 있고, 다른 사람에게 전달할 수도 있습니다.** 환자 본인에게만 보내세요. 외부의 주소 줄이기 사이트에는 넣지 마세요. 긴 링크를 넣으면 일정이 그 회사에 남습니다.
 
 ### 긴 링크 만들기
-일정표를 만든 대화에서 `휴대폰으로 보낼 긴 링크를 만들어 줘`라고 합니다. 나온 링크를 **처음부터 끝까지** 복사해 보냅니다. 일정은 주소의 `#` 뒤에 있고, 브라우저는 이 부분을 웹 서버로 보내지 않습니다. 다만 암호는 아니어서 링크를 전달하는 메신저에는 그대로 남습니다.
+일정표를 만든 대화에서 `모바일 웹 일정표를 여는 긴 링크를 만들어 줘`라고 합니다. 나온 링크를 **처음부터 끝까지** 복사해 보냅니다. 일정은 주소의 `#` 뒤에 있고, 브라우저는 이 부분을 웹 서버로 보내지 않습니다. 다만 암호는 아니어서 링크를 전달하는 메신저에는 그대로 남습니다.
 
 ### 짧은 링크 만들기
 1. 먼저 [7번](#7-내-것으로-복사해-쓰기-포크)을 끝냅니다.
-2. 자기 저장소에 올릴 수 있는 Claude Code 대화([claude.ai/code](https://claude.ai/code))에서 일정표를 만들고 `짧은 링크를 만들어 줘`라고 합니다.
+2. 자기 저장소에 올릴 수 있는 Claude Code 대화([claude.ai/code](https://claude.ai/code))에서 일정표를 만들고 `모바일 웹 일정표를 여는 짧은 링크를 만들어 줘`라고 합니다.
 3. 올린 뒤 열리기까지 1~2분 걸릴 수 있습니다. 직접 열어 확인한 뒤 보냅니다.
 
 **보낸 뒤 일정이 바뀌면**: `이 짧은 링크의 내용을 고쳐 줘`라고 하고 전에 보낸 링크를 함께 붙여 넣습니다. 열쇠는 그 링크에만 있으니 **링크를 따로 보관해 두세요.** 잃어버리면 새 링크를 만들어야 합니다.
@@ -216,8 +224,8 @@ GitHub 계정이 없어도 됩니다.
 |---|---|
 | `skill/chemo-calendar/SKILL.md` | Claude가 따라 하는 설명서. 묻는 차례와 규칙이 적혀 있음 |
 | `skill/chemo-calendar.zip` | 위 파일을 바로 올릴 수 있게 묶은 것 |
-| `maker/` | PDF와 휴대폰 화면을 그리는 도구([설명](maker/README.md), [일정 형식](maker/format.md)) |
-| `s/` | 짧은 링크로 여는 잠근 일정 |
+| `maker/` | A4 PDF 일정표와 모바일 웹 일정표를 그리는 도구([설명](maker/README.md), [일정 형식](maker/format.md)) |
+| `s/` | 짧은 링크로 여는 모바일 웹 일정표의 잠근 일정 |
 | `examples/` | 지어낸 예시 |
 | `index.html` | 웹 주소를 그냥 열었을 때 보이는 안내 |
 
