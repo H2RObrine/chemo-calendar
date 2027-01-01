@@ -92,6 +92,8 @@ function check(p){
   for(const[k,w]of Object.entries(says))if(w.size>1)bad.push(`${k}: 세는 말이 ${[...w].join(', ')}로 섞여 있습니다. 한 가지로만 적습니다(처방전의 말, 없으면 안내문의 말)`);
   // 이름에 설명을 붙이지 않는다
   for(const x of[...(p.orders||[]),...(p.next?.tests||[])])if(/[()（）\[\]]/.test(x.name||''))bad.push(`${x.name}: 이름에는 이름만 적습니다. 괄호 설명은 빼고, 필요하면 2쪽에 적습니다`);
+  // "가스터 정 1정"처럼 겹치지 않게 이름 뒤에 따로 붙은 제형 말은 뺀다. "츄어블 정"처럼 먹는 방법과 함께 적힌 것과 붙여 쓴 이름은 둔다
+  for(const o of eat)if(/\s(정|캡슐)$/.test(o.name||'')&&!/(츄어블|서방|붕해|설하|발포|장용)\s*(정|캡슐)$/.test(o.name))bad.push(`${o.name}: 이름 뒤의 "정", "캡슐"은 뺍니다(예: 가스터 정 → 가스터). 세는 말은 dose에만 적습니다`);
   // 문서와 다르게 정한 값은 2쪽에 남아야 한다
   for(const x of[...(p.orders||[]),...(p.guides||[])])if(x.doc){const n=x.name||O[x.order]?.name;if(!(p.review?.open||[]).some(r=>r.join(' ').includes(n)))bad.push(`${n}: 문서와 다른 값인데(${x.doc}) 확인이 필요한 사항(review.open)에 없습니다`)}
   if(!p.review?.open||!p.review?.basis?.length)bad.push('의료진 검토 사항(review.open, review.basis)이 없습니다');

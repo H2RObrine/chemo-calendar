@@ -29,7 +29,7 @@
   },
   {
    "id": "c",
-   "name": "마바정",
+   "name": "마바",
    "dose": "2정",
    "perDay": 3,
    "supplyDays": 5,
@@ -40,7 +40,7 @@
   },
   {
    "id": "d",
-   "name": "사아캡슐",
+   "name": "사아",
    "dose": "1캡슐",
    "perDay": 2,
    "supplyDays": 28,
@@ -49,7 +49,7 @@
   },
   {
    "id": "f",
-   "name": "자차정",
+   "name": "자차",
    "dose": "1정",
    "perDay": 1,
    "supplyDays": 7,
