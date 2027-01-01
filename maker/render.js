@@ -18,6 +18,8 @@ const dayOf=(p,s)=>{const k=Math.round((at(s)-at(p.start))/864e5);return k<0?k:k
 const daysOf=(p,o)=>o.days==='daily'?dayList(p).filter(n=>n>0):o.dates?o.dates.map(s=>dayOf(p,s)):o.days;
 // 먹는 약의 날짜는 처방에 없으므로 안내(guides)에서만 온다. 주사의 날짜는 처방(orders)에 적는다
 const isDaily=(p,o)=>o.route===ORAL&&p.guides.some(g=>g.order===o.id&&g.days==='daily');
+// "12시간 간격"처럼 간격으로만 적은 먹는 때. 시각은 정하지 않고 적힌 말 그대로 보인다. 하루 횟수는 24시간을 나눈 값이어야 한다
+const gap=at=>Array.isArray(at)&&at.length===1&&typeof at[0]==='string'?+(/^(\d+)시간 간격$/.exec(at[0].trim())?.[1]||0):0;
 // 양이 바뀐 안내: 이름이 같은 먹는 약의 한 번 먹는 양이 처음 먹는 날과 다르면 고른다. 같은 때(아침 등)끼리 견주고, 처음 날에 없던 때면 처음 날의 양들과 견준다
 const plain=x=>String(x??'').replace(/\s+/g,''), much=o=>plain(o.dose).replace(/(알|정|캡슐)$/,''), slot=a=>typeof a==='string'?plain(a):`${a.beforeVisit}분 전`;
 function changed(p){
@@ -65,7 +67,9 @@ function check(p){
   for(const g of p.guides||[]){
     const o=O[g.order], w=`안내 ${o?.name||g.order}`;keys(g,'guide',w);src(g,w);
     if(!o){bad.push(`${w}: 처방에 없는 약입니다`);continue}
-    if(!Array.isArray(g.at)||g.at.length!==o.perDay)bad.push(`${w}: 먹는 때가 ${g.at?.length||0}개인데 처방은 하루 ${o.perDay}회입니다`);
+    if(gap(g.at)){if(gap(g.at)*o.perDay!==24)bad.push(`${w}: "${g.at[0]}"은 처방의 하루 ${o.perDay}회와 맞지 않습니다`)}
+    else if((g.at||[]).some(a=>/시간\s*(간격|마다)/.test(a)))bad.push(`${w}: 간격은 "12시간 간격"처럼 그 말 하나만 적습니다`);
+    else if(!Array.isArray(g.at)||g.at.length!==o.perDay)bad.push(`${w}: 먹는 때가 ${g.at?.length||0}개인데 처방은 하루 ${o.perDay}회입니다`);
     if(!g.days&&!g.dates){bad.push(`${w}: 먹는 날이 없습니다`);continue}const l=daysOf(p,g);nums(l,w);(G[g.order]??=[]).push(...l);
     for(const a of g.at||[])if(typeof a==='object'){if(!(a.beforeVisit>0))bad.push(`${w}: 먹는 때를 읽을 수 없습니다`);else for(const n of l)if(!V[n])bad.push(`${w}: ${n}일은 예약이 없어 "예약 ${span(a.beforeVisit)} 전"을 쓸 수 없습니다`);else if(V[n].time&&mins(V[n].time)<a.beforeVisit)bad.push(`${w}: ${n}일 먹는 시각이 전날로 넘어갑니다`)}
   }
@@ -81,7 +85,7 @@ function check(p){
   }else if(p.next?.before)bad.push('다음 진료: 검사가 없는데 before가 있습니다');
   if(p.next?.before&&!(Number.isInteger(p.next.before)&&p.next.before>0))bad.push('다음 진료: before는 분으로 적습니다(2시간이면 120)');
   if(!p.example&&!(typeof p.confirm==='string'&&p.confirm.trim()))bad.push('먹는 약 가운데 문서와 다르게 먹는 약이 있는지, 매일 먹는 약을 언제 시작하는지 사용자에게 묻습니다. 받은 답을 confirm에 적습니다');
-  if(!p.example)for(const g of p.guides||[])if((g.at||[]).length>1&&!(typeof g.confirm==='string'&&g.confirm.trim()))bad.push(`${O[g.order]?.name||g.order}: 하루 ${g.at.length}번 먹는 약입니다. 먹는 때를 사용자에게 따로 묻고, 받은 답을 안내의 confirm에 적습니다`);
+  if(!p.example)for(const g of p.guides||[])if(((g.at||[]).length>1||O[g.order]?.perDay>1)&&!(typeof g.confirm==='string'&&g.confirm.trim()))bad.push(`${O[g.order]?.name||g.order}: 하루 ${O[g.order]?.perDay||g.at.length}번 먹는 약입니다. 먹는 때를 사용자에게 따로 묻고, 받은 답을 안내의 confirm에 적습니다`);
   // 환자가 보는 양에 Tab, Cap 같은 의료진용 영문 표기를 쓰지 않는다. mg, mL 같은 단위는 둔다
   const eat=(p.orders||[]).filter(o=>o.route===ORAL&&o.dose), says={};
   for(const o of eat){
@@ -134,12 +138,12 @@ function page1(p,live,phone){
   // 운영시간까지 세 줄이 되는 주는 그 주의 칸을 모두 세 줄로 맞춰 약 이름의 높이를 같게 한다
   const week=n=>Math.floor((DAYS.indexOf(n)+(p.before&&p.before<7?7-p.before:0))/7), tall=new Set(VISIT.filter(n=>!V[n].time&&hours(n)).map(week));
   const when=(a,n)=>typeof a==='string'?esc(a):V[n]?.time?clock(V[n].time,a.beforeVisit):`예약 ${span(a.beforeVisit)} 전`;
-  const cell=n=>got(n).map(({o,g,at})=>`${esc(o.name)} ${amt(o,g)}${at.length>1?`씩 ${at.length}회`:''}`).join('<br>');
+  const cell=n=>got(n).map(({o,g,at})=>`${esc(o.name)} ${amt(o,g)}${at.length>1||gap(at)?`씩 ${gap(at)?o.perDay:at.length}회`:''}`).join('<br>');
   const both=l=>l.every(x=>/^\S+ 식후$/.test(x))?l.map(x=>x.slice(0,-3)).join(', ')+' 식후':l.join(', ');
   // 날짜별 한 줄: 한 번 먹는 약은 먹는 때로 묶고, 여러 번 먹는 약은 "아침, 저녁 식후 ○○ 1알씩"처럼 따로 적는다
   const line=n=>{
     const one={},many=[];
-    for(const{o,g,at}of got(n)){const l=at.map(a=>when(a,n));l.length>1?many.push(`${red(both(l))} ${esc(o.name)}&nbsp;${amt(o,g)}씩`):(one[l[0]]??=[]).push(`${esc(o.name)}&nbsp;${amt(o,g)}`)}
+    for(const{o,g,at}of got(n)){const l=at.map(a=>when(a,n));l.length>1||gap(at)?many.push(`${red(both(l))} ${esc(o.name)}&nbsp;${amt(o,g)}씩`):(one[l[0]]??=[]).push(`${esc(o.name)}&nbsp;${amt(o,g)}`)}
     return [...Object.entries(one).map(([a,l])=>`${red(a)} ${l.join(', ')}`),...many].map(x=>`<span class="gr">${x}</span>`).join('<span class="pl"> + </span>')};
   const isNow=n=>live&&iso(D(n))===today, cnt=n=>`${n}일${isNow(n)?' <b>오늘</b>':''}`, sd=n=>`${D(n).getMonth()+1}/${D(n).getDate()}`, wd=n=>W[D(n).getDay()];
   const dailyAt=o=>both(p.guides.filter(g=>g.order===o.id).flatMap(g=>g.at).map(a=>when(a,0)));
